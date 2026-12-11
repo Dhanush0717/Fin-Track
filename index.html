@@ -1,0 +1,4483 @@
+<!doctype html>
+<html lang="en" data-bs-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FinTrack — Multi-Ledger Expense &amp; Budget Tracker</title>
+    <meta
+      name="description"
+      content="Responsive single-file HTML5 prototype for FinTrack Multi-Ledger Expense &amp; Budget Hub featuring SQL Server, MS Access, and MySQL ledger profiles, Chart.js analytics, GSAP animations, and ASP.NET Core MVC ready forms."
+    />
+    <meta property="og:title" content="FinTrack — Multi-Ledger Expense &amp; Budget Tracker" />
+    <meta
+      property="og:description"
+      content="Multi-ledger expense tracking workspace supporting Corporate Ledger (SQL Server), Offline Petty Cash (MS Access), and Cloud Wallet (MySQL)."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Prevent theme flash before first paint -->
+    <script>
+      (function () {
+        try {
+          var savedTheme = localStorage.getItem('fintrack_theme');
+          var theme = savedTheme === 'dark' || savedTheme === 'light'
+            ? savedTheme
+            : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-bs-theme', theme);
+        } catch (e) {
+          document.documentElement.setAttribute('data-bs-theme', 'light');
+        }
+      })();
+    </script>
+
+    <!-- Google Fonts: Plus Jakarta Sans (Display), DM Sans (UI/Body), JetBrains Mono (Tabular Figures) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- 1. Bootstrap 5.3 CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <!-- 2. Bootstrap Icons -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+      rel="stylesheet"
+    />
+    <!-- 3. Animate.css -->
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* =====================================================================
+         FINTRACK DESIGN SYSTEM & DUAL-THEME TOKENS (LIGHT + DARK)
+         60% Neutral Canvas · 30% Structural Surfaces · 10% Cobalt/Teal Accent
+      ===================================================================== */
+      :root {
+        --ft-font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        --ft-font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        --ft-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+        --ft-canvas: #f3f6fa;
+        --ft-surface: #ffffff;
+        --ft-surface-subtle: #f8fafc;
+        --ft-surface-hover: #f1f5f9;
+        --ft-border: #e2e8f0;
+        --ft-border-strong: #cbd5e1;
+
+        --ft-ink: #0f172a;
+        --ft-ink-secondary: #334155;
+        --ft-ink-muted: #64748b;
+
+        --ft-primary: #2563eb;
+        --ft-primary-hover: #1d4ed8;
+        --ft-primary-soft: rgba(37, 99, 235, 0.1);
+        --ft-primary-glow: rgba(37, 99, 235, 0.22);
+
+        --ft-ledger-corp: #2563eb;
+        --ft-ledger-corp-soft: rgba(37, 99, 235, 0.1);
+        --ft-ledger-corp-glow: rgba(37, 99, 235, 0.24);
+
+        --ft-ledger-cash: #059669;
+        --ft-ledger-cash-soft: rgba(5, 150, 105, 0.1);
+        --ft-ledger-cash-glow: rgba(5, 150, 105, 0.24);
+
+        --ft-ledger-cloud: #0891b2;
+        --ft-ledger-cloud-soft: rgba(8, 145, 178, 0.1);
+        --ft-ledger-cloud-glow: rgba(8, 145, 178, 0.24);
+
+        --ft-navbar-bg: rgba(255, 255, 255, 0.88);
+        --ft-card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 14px rgba(15, 23, 42, 0.03);
+        --ft-card-shadow-hover: 0 12px 28px -8px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.04);
+
+        --ft-radius-card: 16px;
+        --ft-radius-control: 10px;
+        --ft-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+        /* Override Bootstrap base tokens cleanly */
+        --bs-body-font-family: var(--ft-font-body);
+        --bs-body-bg: var(--ft-canvas);
+        --bs-body-color: var(--ft-ink);
+        --bs-border-color: var(--ft-border);
+      }
+
+      [data-bs-theme='dark'] {
+        --ft-canvas: #0b1120;
+        --ft-surface: #11192c;
+        --ft-surface-subtle: #162036;
+        --ft-surface-hover: #1c2842;
+        --ft-border: rgba(148, 163, 184, 0.16);
+        --ft-border-strong: rgba(148, 163, 184, 0.28);
+
+        --ft-ink: #f8fafc;
+        --ft-ink-secondary: #cbd5e1;
+        --ft-ink-muted: #94a3b8;
+
+        --ft-primary: #3b82f6;
+        --ft-primary-hover: #60a5fa;
+        --ft-primary-soft: rgba(59, 130, 246, 0.16);
+        --ft-primary-glow: rgba(59, 130, 246, 0.32);
+
+        --ft-ledger-corp: #3b82f6;
+        --ft-ledger-corp-soft: rgba(59, 130, 246, 0.16);
+        --ft-ledger-corp-glow: rgba(59, 130, 246, 0.34);
+
+        --ft-ledger-cash: #10b981;
+        --ft-ledger-cash-soft: rgba(16, 185, 129, 0.16);
+        --ft-ledger-cash-glow: rgba(16, 185, 129, 0.32);
+
+        --ft-ledger-cloud: #06b6d4;
+        --ft-ledger-cloud-soft: rgba(6, 182, 212, 0.16);
+        --ft-ledger-cloud-glow: rgba(6, 182, 212, 0.32);
+
+        --ft-navbar-bg: rgba(11, 17, 32, 0.86);
+        --ft-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 8px 20px rgba(0, 0, 0, 0.18);
+        --ft-card-shadow-hover: 0 14px 32px -8px rgba(0, 0, 0, 0.48), 0 2px 8px rgba(0, 0, 0, 0.28);
+
+        --bs-body-bg: var(--ft-canvas);
+        --bs-body-color: var(--ft-ink);
+        --bs-border-color: var(--ft-border);
+      }
+
+      /* Base Typography & Optical Compensation */
+      body {
+        font-family: var(--ft-font-body);
+        background-color: var(--ft-canvas);
+        color: var(--ft-ink);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        overflow-x: hidden;
+      }
+
+      [data-bs-theme='dark'] body {
+        letter-spacing: 0.008em;
+      }
+
+      h1, h2, h3, h4, .ft-display {
+        font-family: var(--ft-font-display);
+        letter-spacing: -0.02em;
+        text-wrap: balance;
+      }
+
+      .ft-mono {
+        font-family: var(--ft-font-mono);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .ft-tabular {
+        font-variant-numeric: tabular-nums;
+      }
+
+      .ft-muted {
+        color: var(--ft-ink-muted);
+      }
+
+      /* Accessible Focus Rings */
+      :focus-visible {
+        outline: 2px solid var(--ft-primary);
+        outline-offset: 2px;
+      }
+
+      /* =====================================================================
+         TOP NAVIGATION BAR
+      ===================================================================== */
+      .ft-navbar {
+        position: sticky;
+        top: 0;
+        z-index: 1030;
+        background-color: var(--ft-navbar-bg);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-bottom: 1px solid var(--ft-border);
+        transition: background-color 200ms ease, border-color 200ms ease;
+      }
+
+      .ft-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.65rem;
+        text-decoration: none;
+        color: var(--ft-ink);
+        font-family: var(--ft-font-display);
+        font-weight: 800;
+        font-size: 1.175rem;
+        letter-spacing: -0.025em;
+        white-space: nowrap;
+      }
+
+      .ft-brand:hover {
+        color: var(--ft-ink);
+      }
+
+      .ft-brand-mark {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #2563eb 0%, #0891b2 100%);
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        flex-shrink: 0;
+      }
+
+      /* Live Active Database Pill Badge (Explicitly Requested) */
+      .ft-active-db-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.42rem 0.9rem;
+        border-radius: 999px;
+        border: 1px solid var(--ft-border);
+        background-color: var(--ft-surface);
+        color: var(--ft-ink);
+        font-size: 0.8125rem;
+        font-weight: 500;
+        white-space: nowrap;
+        max-width: 100%;
+        transition: border-color 200ms var(--ft-ease-out), background-color 200ms var(--ft-ease-out);
+      }
+
+      .ft-active-db-pill .ft-db-name {
+        font-weight: 700;
+        color: var(--ft-ink);
+      }
+
+      .ft-active-db-pill .ft-db-driver {
+        color: var(--ft-ink-muted);
+        font-family: var(--ft-font-mono);
+        font-size: 0.75rem;
+      }
+
+      .ft-active-db-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        flex-shrink: 0;
+        transition: background-color 200ms ease, color 200ms ease;
+      }
+
+      /* Theme Toggle Switch */
+      .ft-theme-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.35rem 0.7rem;
+        min-height: 40px;
+        border-radius: 999px;
+        border: 1px solid var(--ft-border);
+        background-color: var(--ft-surface);
+        color: var(--ft-ink-secondary);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 150ms var(--ft-ease-out);
+      }
+
+      .ft-theme-toggle:hover {
+        background-color: var(--ft-surface-hover);
+        border-color: var(--ft-border-strong);
+        color: var(--ft-ink);
+      }
+
+      .ft-theme-toggle:active {
+        transform: scale(0.97);
+      }
+
+      /* =====================================================================
+         MAIN CONTAINER & SECTION HEADINGS
+      ===================================================================== */
+      .ft-workspace {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 1.75rem 1rem 3.5rem;
+      }
+
+      @media (min-width: 768px) {
+        .ft-workspace {
+          padding: 2rem 1.75rem 4rem;
+        }
+      }
+
+      .ft-section-heading {
+        font-family: var(--ft-font-display);
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--ft-ink);
+        margin-bottom: 0;
+      }
+
+      .ft-section-subtitle {
+        font-size: 0.84rem;
+        color: var(--ft-ink-muted);
+      }
+
+      /* =====================================================================
+         SECTION 1: INTERACTIVE DATABASE LEDGER CARDS
+      ===================================================================== */
+      .ft-ledger-card {
+        position: relative;
+        width: 100%;
+        text-align: left;
+        background-color: var(--ft-surface);
+        border: 1.5px solid var(--ft-border);
+        border-radius: var(--ft-radius-card);
+        padding: 1.35rem 1.4rem;
+        box-shadow: var(--ft-card-shadow);
+        cursor: pointer;
+        transition:
+          transform 200ms var(--ft-ease-out),
+          border-color 200ms var(--ft-ease-out),
+          box-shadow 220ms var(--ft-ease-out),
+          background-color 200ms ease;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        height: 100%;
+      }
+
+      .ft-ledger-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--ft-card-shadow-hover);
+        border-color: var(--ft-border-strong);
+      }
+
+      .ft-ledger-card[data-ledger='corporate'].is-active {
+        border-color: var(--ft-ledger-corp);
+        box-shadow:
+          0 0 0 4px var(--ft-ledger-corp-soft),
+          0 12px 26px -10px var(--ft-ledger-corp-glow);
+      }
+
+      .ft-ledger-card[data-ledger='petty_cash'].is-active {
+        border-color: var(--ft-ledger-cash);
+        box-shadow:
+          0 0 0 4px var(--ft-ledger-cash-soft),
+          0 12px 26px -10px var(--ft-ledger-cash-glow);
+      }
+
+      .ft-ledger-card[data-ledger='cloud_wallet'].is-active {
+        border-color: var(--ft-ledger-cloud);
+        box-shadow:
+          0 0 0 4px var(--ft-ledger-cloud-soft),
+          0 12px 26px -10px var(--ft-ledger-cloud-glow);
+      }
+
+      .ft-ledger-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        flex-shrink: 0;
+        transition: transform 200ms var(--ft-ease-out);
+      }
+
+      .ft-ledger-card:hover .ft-ledger-icon {
+        transform: scale(1.06);
+      }
+
+      .ft-ledger-icon--corporate {
+        background-color: var(--ft-ledger-corp-soft);
+        color: var(--ft-ledger-corp);
+      }
+
+      .ft-ledger-icon--petty_cash {
+        background-color: var(--ft-ledger-cash-soft);
+        color: var(--ft-ledger-cash);
+      }
+
+      .ft-ledger-icon--cloud_wallet {
+        background-color: var(--ft-ledger-cloud-soft);
+        color: var(--ft-ledger-cloud);
+      }
+
+      .ft-ledger-title {
+        font-family: var(--ft-font-display);
+        font-weight: 700;
+        font-size: 1.05rem;
+        color: var(--ft-ink);
+        line-height: 1.25;
+      }
+
+      .ft-ledger-engine {
+        font-family: var(--ft-font-mono);
+        font-size: 0.76rem;
+        color: var(--ft-ink-muted);
+      }
+
+      .ft-ledger-state {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--ft-ink-muted);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        white-space: nowrap;
+      }
+
+      .ft-ledger-card[data-ledger='corporate'].is-active .ft-ledger-state {
+        color: var(--ft-ledger-corp);
+      }
+
+      .ft-ledger-card[data-ledger='petty_cash'].is-active .ft-ledger-state {
+        color: var(--ft-ledger-cash);
+      }
+
+      .ft-ledger-card[data-ledger='cloud_wallet'].is-active .ft-ledger-state {
+        color: var(--ft-ledger-cloud);
+      }
+
+      .ft-ledger-footer {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding-top: 0.85rem;
+        border-top: 1px solid var(--ft-border);
+        margin-top: auto;
+      }
+
+      .ft-ledger-amount {
+        font-family: var(--ft-font-mono);
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--ft-ink);
+      }
+
+      .ft-ledger-entries {
+        font-size: 0.8rem;
+        color: var(--ft-ink-muted);
+        white-space: nowrap;
+      }
+
+      /* =====================================================================
+         SECTION 2: KPI SUMMARY CARDS
+      ===================================================================== */
+      .ft-panel {
+        background-color: var(--ft-surface);
+        border: 1px solid var(--ft-border);
+        border-radius: var(--ft-radius-card);
+        box-shadow: var(--ft-card-shadow);
+        transition: background-color 200ms ease, border-color 200ms ease;
+      }
+
+      .ft-kpi-card {
+        padding: 1.35rem 1.45rem;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 0.65rem;
+      }
+
+      .ft-kpi-label {
+        font-size: 0.84rem;
+        font-weight: 500;
+        color: var(--ft-ink-muted);
+      }
+
+      .ft-kpi-value {
+        font-family: var(--ft-font-mono);
+        font-size: clamp(1.55rem, 2.2vw, 2rem);
+        font-weight: 600;
+        color: var(--ft-ink);
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+      }
+
+      .ft-kpi-value--text {
+        font-family: var(--ft-font-display);
+        font-weight: 700;
+      }
+
+      .ft-kpi-meta {
+        font-size: 0.8rem;
+        color: var(--ft-ink-muted);
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        flex-wrap: wrap;
+      }
+
+      .ft-kpi-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background-color: var(--ft-surface-subtle);
+        border: 1px solid var(--ft-border);
+        color: var(--ft-ink-secondary);
+        font-size: 1rem;
+        flex-shrink: 0;
+      }
+
+      /* =====================================================================
+         SECTION 3: FORMS, BUTTONS & ANALYTICS WORKSPACE
+      ===================================================================== */
+      .ft-panel-header {
+        padding: 1.2rem 1.4rem;
+        border-bottom: 1px solid var(--ft-border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+      }
+
+      .ft-panel-body {
+        padding: 1.4rem;
+      }
+
+      .form-label {
+        font-size: 0.825rem;
+        font-weight: 600;
+        color: var(--ft-ink-secondary);
+        margin-bottom: 0.35rem;
+      }
+
+      .form-control,
+      .form-select,
+      .input-group-text {
+        border-radius: var(--ft-radius-control);
+        border-color: var(--ft-border-strong);
+        background-color: var(--ft-surface-subtle);
+        color: var(--ft-ink);
+        font-size: 0.92rem;
+        min-height: 42px;
+        transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+      }
+
+      .form-control:focus,
+      .form-select:focus {
+        background-color: var(--ft-surface);
+        border-color: var(--ft-primary);
+        box-shadow: 0 0 0 3.5px var(--ft-primary-soft);
+        color: var(--ft-ink);
+      }
+
+      textarea.form-control {
+        min-height: 78px;
+      }
+
+      .input-group-text {
+        background-color: var(--ft-surface-hover);
+        color: var(--ft-ink-muted);
+        font-family: var(--ft-font-mono);
+        font-weight: 600;
+      }
+
+      /* Primary & Gradient Sync Buttons */
+      .ft-btn-primary {
+        background-color: var(--ft-primary);
+        border: 1px solid var(--ft-primary);
+        color: #ffffff;
+        font-weight: 600;
+        font-size: 0.9rem;
+        min-height: 44px;
+        padding: 0.55rem 1.15rem;
+        border-radius: var(--ft-radius-control);
+        white-space: nowrap;
+        transition: background-color 180ms ease, transform 150ms var(--ft-ease-out), box-shadow 180ms ease;
+      }
+
+      .ft-btn-primary:hover {
+        background-color: var(--ft-primary-hover);
+        border-color: var(--ft-primary-hover);
+        color: #ffffff;
+        box-shadow: 0 6px 16px -4px var(--ft-primary-glow);
+      }
+
+      .ft-btn-primary:active {
+        transform: scale(0.985);
+      }
+
+      .ft-btn-sync {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(125deg, #2563eb 0%, #0891b2 50%, #059669 100%);
+        background-size: 200% 200%;
+        border: none;
+        color: #ffffff;
+        font-weight: 600;
+        font-size: 0.9rem;
+        min-height: 44px;
+        padding: 0.55rem 1.15rem;
+        border-radius: var(--ft-radius-control);
+        white-space: nowrap;
+        box-shadow: 0 6px 18px -6px rgba(8, 145, 178, 0.45);
+        transition: background-position 350ms var(--ft-ease-out), transform 150ms var(--ft-ease-out), box-shadow 200ms ease;
+      }
+
+      .ft-btn-sync:hover {
+        background-position: 100% 50%;
+        color: #ffffff;
+        box-shadow: 0 10px 24px -6px rgba(5, 150, 105, 0.48);
+        transform: translateY(-1px);
+      }
+
+      .ft-btn-sync:active {
+        transform: scale(0.985);
+      }
+
+      /* Interactive Filter Pills (Functional Filter Controls) */
+      .ft-filter-bar {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        flex-wrap: wrap;
+      }
+
+      .ft-filter-pill {
+        appearance: none;
+        border: 1px solid var(--ft-border);
+        background-color: var(--ft-surface-subtle);
+        color: var(--ft-ink-secondary);
+        font-size: 0.8rem;
+        font-weight: 600;
+        padding: 0.42rem 0.85rem;
+        min-height: 36px;
+        border-radius: 999px;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, transform 140ms var(--ft-ease-out);
+      }
+
+      .ft-filter-pill:hover {
+        background-color: var(--ft-surface-hover);
+        color: var(--ft-ink);
+        border-color: var(--ft-border-strong);
+      }
+
+      .ft-filter-pill.is-active {
+        background-color: var(--ft-primary);
+        border-color: var(--ft-primary);
+        color: #ffffff;
+      }
+
+      /* Segmented Toggle for Bar Chart Mode */
+      .ft-segmented {
+        display: inline-flex;
+        padding: 3px;
+        border-radius: 10px;
+        background-color: var(--ft-surface-subtle);
+        border: 1px solid var(--ft-border);
+        gap: 2px;
+      }
+
+      .ft-segmented-btn {
+        border: none;
+        background: transparent;
+        color: var(--ft-ink-muted);
+        font-size: 0.78rem;
+        font-weight: 600;
+        padding: 0.35rem 0.75rem;
+        border-radius: 7px;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+      }
+
+      .ft-segmented-btn:hover {
+        color: var(--ft-ink);
+      }
+
+      .ft-segmented-btn.is-active {
+        background-color: var(--ft-surface);
+        color: var(--ft-ink);
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      }
+
+      /* =====================================================================
+         EXPENSE LEDGER TABLE & CATEGORY BADGES
+      ===================================================================== */
+      .ft-table {
+        margin-bottom: 0;
+        --bs-table-bg: transparent;
+        --bs-table-color: var(--ft-ink);
+        --bs-table-border-color: var(--ft-border);
+        --bs-table-hover-bg: var(--ft-surface-subtle);
+      }
+
+      .ft-table thead th {
+        font-size: 0.76rem;
+        font-weight: 700;
+        color: var(--ft-ink-muted);
+        background-color: var(--ft-surface-subtle);
+        border-bottom: 1px solid var(--ft-border);
+        padding: 0.78rem 1rem;
+        white-space: nowrap;
+      }
+
+      .ft-table tbody td {
+        padding: 0.85rem 1rem;
+        vertical-align: middle;
+        border-bottom: 1px solid var(--ft-border);
+        font-size: 0.9rem;
+      }
+
+      .ft-table tbody tr:last-child td {
+        border-bottom: none;
+      }
+
+      .ft-expense-title {
+        font-weight: 600;
+        color: var(--ft-ink);
+        line-height: 1.3;
+      }
+
+      .ft-expense-notes {
+        font-size: 0.78rem;
+        color: var(--ft-ink-muted);
+        margin-top: 0.15rem;
+        max-width: 300px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .ft-amount-cell {
+        font-family: var(--ft-font-mono);
+        font-weight: 600;
+        color: var(--ft-ink);
+        white-space: nowrap;
+      }
+
+      .ft-date-cell {
+        font-family: var(--ft-font-mono);
+        font-size: 0.8rem;
+        color: var(--ft-ink-muted);
+        white-space: nowrap;
+      }
+
+      /* Category Color Badges (Icon + Semantic Color + Explicit Text Label) */
+      .ft-cat-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.28rem 0.65rem;
+        border-radius: 7px;
+        font-size: 0.76rem;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .ft-cat-Food {
+        background-color: rgba(217, 119, 6, 0.12);
+        color: #b45309;
+      }
+      [data-bs-theme='dark'] .ft-cat-Food {
+        background-color: rgba(245, 158, 11, 0.16);
+        color: #fbbf24;
+      }
+
+      .ft-cat-Travel {
+        background-color: rgba(37, 99, 235, 0.11);
+        color: #1d4ed8;
+      }
+      [data-bs-theme='dark'] .ft-cat-Travel {
+        background-color: rgba(59, 130, 246, 0.18);
+        color: #60a5fa;
+      }
+
+      .ft-cat-Bills {
+        background-color: rgba(8, 145, 178, 0.12);
+        color: #0e7490;
+      }
+      [data-bs-theme='dark'] .ft-cat-Bills {
+        background-color: rgba(6, 182, 212, 0.18);
+        color: #22d3ee;
+      }
+
+      .ft-cat-Shopping {
+        background-color: rgba(124, 58, 237, 0.11);
+        color: #6d28d9;
+      }
+      [data-bs-theme='dark'] .ft-cat-Shopping {
+        background-color: rgba(139, 92, 246, 0.18);
+        color: #a78bfa;
+      }
+
+      .ft-cat-Health {
+        background-color: rgba(5, 150, 105, 0.12);
+        color: #047857;
+      }
+      [data-bs-theme='dark'] .ft-cat-Health {
+        background-color: rgba(16, 185, 129, 0.18);
+        color: #34d399;
+      }
+
+      .ft-cat-Other {
+        background-color: rgba(100, 116, 139, 0.14);
+        color: #475569;
+      }
+      [data-bs-theme='dark'] .ft-cat-Other {
+        background-color: rgba(148, 163, 184, 0.16);
+        color: #cbd5e1;
+      }
+
+      /* Table Action Buttons */
+      .ft-row-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        border: 1px solid var(--ft-border);
+        background-color: var(--ft-surface);
+        color: var(--ft-ink-secondary);
+        transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 140ms var(--ft-ease-out);
+      }
+
+      .ft-row-btn:hover {
+        transform: translateY(-1px);
+      }
+
+      .ft-row-btn--edit:hover {
+        background-color: var(--ft-primary-soft);
+        border-color: var(--ft-primary);
+        color: var(--ft-primary);
+      }
+
+      .ft-row-btn--delete:hover {
+        background-color: rgba(220, 38, 38, 0.12);
+        border-color: rgba(220, 38, 38, 0.45);
+        color: #dc2626;
+      }
+
+      [data-bs-theme='dark'] .ft-row-btn--delete:hover {
+        color: #f87171;
+      }
+
+      /* Newly Added Row Highlight */
+      @keyframes ftRowHighlight {
+        0% {
+          background-color: var(--ft-primary-soft);
+        }
+        100% {
+          background-color: transparent;
+        }
+      }
+
+      .ft-row-new {
+        animation: ftRowHighlight 1.6s ease-out forwards;
+      }
+
+      /* =====================================================================
+         CHARTS (DOUGHNUT + BAR)
+      ===================================================================== */
+      .ft-doughnut-wrap {
+        position: relative;
+        height: 248px;
+        width: 100%;
+      }
+
+      .ft-doughnut-center {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+        text-align: center;
+        padding: 1rem;
+      }
+
+      .ft-doughnut-total {
+        font-family: var(--ft-font-mono);
+        font-size: 1.15rem;
+        font-weight: 600;
+        color: var(--ft-ink);
+        line-height: 1.2;
+      }
+
+      .ft-doughnut-sub {
+        font-size: 0.72rem;
+        color: var(--ft-ink-muted);
+      }
+
+      .ft-bar-wrap {
+        position: relative;
+        height: 240px;
+        width: 100%;
+      }
+
+      .ft-legend-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.55rem 1rem;
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--ft-border);
+      }
+
+      .ft-legend-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.45rem;
+        font-size: 0.8rem;
+      }
+
+      .ft-legend-swatch {
+        width: 10px;
+        height: 10px;
+        border-radius: 3px;
+        flex-shrink: 0;
+      }
+
+      /* =====================================================================
+         MODAL & TOAST REFINEMENTS
+      ===================================================================== */
+      .modal-content {
+        background-color: var(--ft-surface);
+        border: 1px solid var(--ft-border);
+        border-radius: var(--ft-radius-card);
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+      }
+
+      .modal-header,
+      .modal-footer {
+        border-color: var(--ft-border);
+      }
+
+      .ft-toast {
+        background-color: var(--ft-surface);
+        color: var(--ft-ink);
+        border: 1px solid var(--ft-border);
+        border-radius: 12px;
+        box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+      }
+
+      /* Footer */
+      .ft-footer {
+        border-top: 1px solid var(--ft-border);
+        padding: 1.5rem 0;
+        font-size: 0.82rem;
+        color: var(--ft-ink-muted);
+      }
+
+      /* Search input icon wrapper */
+      .ft-search-wrap {
+        position: relative;
+        flex: 1 1 240px;
+      }
+
+      .ft-search-wrap .bi-search {
+        position: absolute;
+        left: 0.85rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--ft-ink-muted);
+        pointer-events: none;
+      }
+
+      .ft-search-wrap .form-control {
+        padding-left: 2.35rem;
+      }
+
+      /* =====================================================================
+         KINETIC MOTION ENGINE: AMBIENT LAYER, CONDUIT, FX OVERLAYS & TILT
+      ===================================================================== */
+      .ft-ambient-layer {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        overflow: hidden;
+      }
+
+      .ft-navbar,
+      .ft-workspace,
+      .ft-footer {
+        position: relative;
+        z-index: 1;
+      }
+
+      .ft-ambient-orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(72px);
+        opacity: 0.2;
+        will-change: transform, background-color;
+        transition: background-color 700ms ease;
+      }
+
+      [data-bs-theme='dark'] .ft-ambient-orb {
+        opacity: 0.16;
+      }
+
+      .ft-ambient-orb--1 {
+        width: 420px;
+        height: 420px;
+        top: -120px;
+        left: -80px;
+        background: var(--ft-ledger-corp);
+      }
+
+      .ft-ambient-orb--2 {
+        width: 360px;
+        height: 360px;
+        top: 38%;
+        right: -110px;
+        background: var(--ft-ledger-cloud);
+      }
+
+      .ft-ambient-orb--3 {
+        width: 320px;
+        height: 320px;
+        bottom: -100px;
+        left: 28%;
+        background: var(--ft-ledger-cash);
+      }
+
+      /* Floating Financial & Database Geometric Motifs */
+      .ft-float-glyph {
+        position: absolute;
+        color: var(--ft-ink-muted);
+        opacity: 0.085;
+        will-change: transform;
+        user-select: none;
+      }
+
+      [data-bs-theme='dark'] .ft-float-glyph {
+        opacity: 0.11;
+      }
+
+      /* Subtle Moving Architectural Grid Overlay */
+      .ft-ambient-grid {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(to right, var(--ft-border) 1px, transparent 1px),
+          linear-gradient(to bottom, var(--ft-border) 1px, transparent 1px);
+        background-size: 56px 56px;
+        opacity: 0.28;
+        mask-image: radial-gradient(ellipse 80% 60% at 50% 15%, #000 35%, transparent 100%);
+        -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 15%, #000 35%, transparent 100%);
+      }
+
+      /* Multi-Ledger SVG Sync Conduit Bus */
+      .ft-conduit-wrap {
+        position: relative;
+        height: 28px;
+        margin-top: 0.35rem;
+        margin-bottom: -0.35rem;
+        pointer-events: none;
+      }
+
+      .ft-conduit-svg {
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+
+      .ft-conduit-rail {
+        stroke: var(--ft-border-strong);
+        stroke-width: 1.5;
+        fill: none;
+        stroke-dasharray: 4 5;
+        opacity: 0.7;
+      }
+
+      .ft-conduit-flow {
+        fill: none;
+        stroke-width: 2.2;
+        stroke-linecap: round;
+        stroke-dasharray: 18 140;
+        animation: ftConduitDash 3.6s linear infinite;
+        opacity: 0.85;
+      }
+
+      .ft-conduit-flow--burst {
+        stroke-width: 3.4;
+        stroke-dasharray: 48 90;
+        animation-duration: 0.75s;
+        opacity: 1;
+      }
+
+      @keyframes ftConduitDash {
+        from {
+          stroke-dashoffset: 158;
+        }
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+
+      .ft-conduit-node {
+        transition: r 220ms var(--ft-ease-out), fill 220ms ease;
+      }
+
+      /* Interactive Card Spotlight, Sheen & Ripple */
+      .ft-ledger-card {
+        overflow: hidden;
+        transform-style: preserve-3d;
+        will-change: transform;
+      }
+
+      .ft-ledger-card::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: radial-gradient(
+          260px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+          var(--ft-primary-soft),
+          transparent 70%
+        );
+        opacity: 0;
+        transition: opacity 220ms ease;
+        pointer-events: none;
+      }
+
+      .ft-ledger-card:hover::before {
+        opacity: 1;
+      }
+
+      .ft-card-sheen {
+        position: absolute;
+        top: 0;
+        left: -130%;
+        width: 65%;
+        height: 100%;
+        background: linear-gradient(
+          105deg,
+          transparent 0%,
+          rgba(255, 255, 255, 0.24) 50%,
+          transparent 100%
+        );
+        transform: skewX(-20deg);
+        pointer-events: none;
+      }
+
+      [data-bs-theme='dark'] .ft-card-sheen {
+        background: linear-gradient(
+          105deg,
+          transparent 0%,
+          rgba(255, 255, 255, 0.09) 50%,
+          transparent 100%
+        );
+      }
+
+      .ft-click-ripple {
+        position: absolute;
+        border-radius: 50%;
+        transform: translate(-50%, -50%) scale(0);
+        pointer-events: none;
+        opacity: 0.45;
+      }
+
+      /* Sync Button Continuous Animated Shimmer */
+      .ft-btn-sync::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 60%;
+        height: 100%;
+        background: linear-gradient(
+          105deg,
+          transparent 0%,
+          rgba(255, 255, 255, 0.28) 50%,
+          transparent 100%
+        );
+        transform: skewX(-18deg);
+        animation: ftSyncSweep 4.2s ease-in-out infinite;
+        pointer-events: none;
+      }
+
+      @keyframes ftSyncSweep {
+        0%, 62% {
+          left: -100%;
+        }
+        100% {
+          left: 155%;
+        }
+      }
+
+      /* FX Overlay Stage for Flying Transaction Packets, Deltas & Particles */
+      .ft-fx-stage {
+        position: fixed;
+        inset: 0;
+        z-index: 1090;
+        pointer-events: none;
+        overflow: hidden;
+      }
+
+      .ft-fly-packet {
+        position: fixed;
+        top: 0;
+        left: 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.36rem 0.72rem;
+        border-radius: 999px;
+        color: #ffffff;
+        font-family: var(--ft-font-mono);
+        font-size: 0.78rem;
+        font-weight: 600;
+        white-space: nowrap;
+        box-shadow: 0 10px 24px -4px rgba(15, 23, 42, 0.35);
+        will-change: transform, opacity;
+      }
+
+      .ft-impact-ring {
+        position: fixed;
+        top: 0;
+        left: 0;
+        border-radius: var(--ft-radius-card);
+        border: 2.5px solid var(--ft-primary);
+        pointer-events: none;
+        will-change: transform, opacity;
+      }
+
+      .ft-float-delta {
+        position: fixed;
+        top: 0;
+        left: 0;
+        font-family: var(--ft-font-mono);
+        font-size: 0.82rem;
+        font-weight: 700;
+        padding: 0.22rem 0.58rem;
+        border-radius: 999px;
+        white-space: nowrap;
+        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14);
+        will-change: transform, opacity;
+      }
+
+      .ft-float-delta--plus {
+        background-color: #059669;
+        color: #ffffff;
+      }
+
+      .ft-float-delta--minus {
+        background-color: #dc2626;
+        color: #ffffff;
+      }
+
+      .ft-float-delta--edit {
+        background-color: #2563eb;
+        color: #ffffff;
+      }
+
+      .ft-spark-dot {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 7px;
+        height: 7px;
+        border-radius: 2px;
+        pointer-events: none;
+        will-change: transform, opacity;
+      }
+
+      .ft-theme-wave {
+        position: fixed;
+        border-radius: 50%;
+        pointer-events: none;
+        will-change: transform, opacity;
+      }
+
+      /* Table Row Reconcile Sweep */
+      .ft-row-reconciled {
+        background-image: linear-gradient(
+          90deg,
+          transparent 0%,
+          var(--ft-primary-soft) 50%,
+          transparent 100%
+        );
+        background-size: 220% 100%;
+        animation: ftReconcileSweep 1.1s ease-out forwards;
+      }
+
+      @keyframes ftReconcileSweep {
+        0% {
+          background-position: 120% 0;
+        }
+        100% {
+          background-position: -120% 0;
+        }
+      }
+
+      /* =====================================================================
+         WELCOME INTRO OVERLAY (NON-INTRUSIVE, AUTO-DISMISSING)
+      ===================================================================== */
+      .ft-welcome-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 2000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+        background-color: var(--ft-canvas);
+        cursor: pointer;
+        overflow: hidden;
+      }
+
+      .ft-welcome-glow {
+        position: absolute;
+        width: 520px;
+        height: 520px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          rgba(37, 99, 235, 0.22) 0%,
+          rgba(8, 145, 178, 0.14) 45%,
+          transparent 72%
+        );
+        filter: blur(24px);
+        pointer-events: none;
+      }
+
+      [data-bs-theme='dark'] .ft-welcome-glow {
+        background: radial-gradient(
+          circle,
+          rgba(59, 130, 246, 0.24) 0%,
+          rgba(6, 182, 212, 0.16) 45%,
+          transparent 72%
+        );
+      }
+
+      .ft-welcome-stage {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        max-width: 440px;
+        width: 100%;
+      }
+
+      .ft-welcome-emblem {
+        position: relative;
+        width: 88px;
+        height: 88px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1.4rem;
+      }
+
+      .ft-welcome-ring {
+        position: absolute;
+        inset: 0;
+        width: 88px;
+        height: 88px;
+        transform: rotate(-90deg);
+      }
+
+      .ft-welcome-ring circle {
+        fill: none;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+      }
+
+      .ft-welcome-logo-box {
+        width: 58px;
+        height: 58px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #2563eb 0%, #0891b2 60%, #059669 100%);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 14px 32px -6px rgba(37, 99, 235, 0.42);
+      }
+
+      .ft-welcome-mask {
+        overflow: hidden;
+      }
+
+      .ft-welcome-heading {
+        font-family: var(--ft-font-display);
+        font-size: clamp(1.6rem, 3.2vw, 2.15rem);
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        color: var(--ft-ink);
+        margin-bottom: 0.35rem;
+      }
+
+      .ft-welcome-sub {
+        font-size: 0.94rem;
+        color: var(--ft-ink-muted);
+        margin-bottom: 1.5rem;
+      }
+
+      .ft-welcome-nodes {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.65rem;
+        flex-wrap: wrap;
+        margin-bottom: 1.35rem;
+      }
+
+      .ft-welcome-node {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.36rem 0.72rem;
+        border-radius: 999px;
+        background-color: var(--ft-surface);
+        border: 1px solid var(--ft-border);
+        color: var(--ft-ink-secondary);
+        font-family: var(--ft-font-mono);
+        font-size: 0.74rem;
+        font-weight: 500;
+        box-shadow: var(--ft-card-shadow);
+      }
+
+      .ft-welcome-progress {
+        width: 170px;
+        height: 3px;
+        border-radius: 999px;
+        background-color: var(--ft-border);
+        overflow: hidden;
+        margin-bottom: 0.85rem;
+      }
+
+      .ft-welcome-progress-bar {
+        width: 100%;
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #2563eb 0%, #0891b2 50%, #059669 100%);
+        transform-origin: left center;
+        transform: scaleX(0);
+      }
+
+      .ft-welcome-hint {
+        font-size: 0.74rem;
+        color: var(--ft-ink-muted);
+        opacity: 0.75;
+      }
+
+      /* Reduced Motion Compliance */
+      @media (prefers-reduced-motion: reduce) {
+        .ft-ambient-layer,
+        .ft-fx-stage,
+        .ft-conduit-flow,
+        .ft-welcome-splash {
+          display: none !important;
+        }
+
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- Ambient Kinetic Financial & Multi-Ledger Backdrop -->
+    <div id="ftAmbientLayer" class="ft-ambient-layer" aria-hidden="true">
+      <div class="ft-ambient-grid"></div>
+      <div id="ambientOrb1" class="ft-ambient-orb ft-ambient-orb--1"></div>
+      <div id="ambientOrb2" class="ft-ambient-orb ft-ambient-orb--2"></div>
+      <div id="ambientOrb3" class="ft-ambient-orb ft-ambient-orb--3"></div>
+
+      <!-- Subtle floating vector objects: coins, ledger stack, database node, sync ring -->
+      <svg class="ft-float-glyph js-ambient-float" style="top: 13%; left: 6%; width: 42px; height: 42px;" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="20" cy="20" r="15"></circle>
+        <circle cx="20" cy="20" r="10.5" stroke-dasharray="3 3"></circle>
+        <path d="M20 13v14M23.5 16.5c0-1.6-1.6-2.5-3.5-2.5s-3.5.9-3.5 2.5 1.4 2.2 3.5 2.6 3.5 1 3.5 2.7-1.6 2.7-3.5 2.7-3.5-1-3.5-2.6"></path>
+      </svg>
+
+      <svg class="ft-float-glyph js-ambient-float" style="top: 22%; right: 7%; width: 46px; height: 46px;" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.5">
+        <ellipse cx="22" cy="11" rx="13" ry="4.5"></ellipse>
+        <path d="M9 11v11c0 2.5 5.8 4.5 13 4.5s13-2 13-4.5V11"></path>
+        <path d="M9 22v10c0 2.5 5.8 4.5 13 4.5s13-2 13-4.5V22"></path>
+      </svg>
+
+      <svg class="ft-float-glyph js-ambient-float" style="top: 62%; left: 3.5%; width: 44px; height: 44px;" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="7" y="8" width="30" height="28" rx="4"></rect>
+        <path d="M13 16h18M13 22h12M13 28h15"></path>
+      </svg>
+
+      <svg class="ft-float-glyph js-ambient-float" style="top: 76%; right: 5%; width: 48px; height: 48px;" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M10 32l9-9 7 6 12-14"></path>
+        <path d="M31 15h7v7"></path>
+        <circle cx="19" cy="23" r="2.2"></circle>
+        <circle cx="26" cy="29" r="2.2"></circle>
+      </svg>
+    </div>
+
+    <!-- Dedicated FX Overlay Layer for Flying Packets, Shockwaves & Deltas -->
+    <div id="ftFxStage" class="ft-fx-stage" aria-hidden="true"></div>
+
+    <!-- Non-Intrusive Welcome Intro Splash Overlay (auto-dismisses cleanly) -->
+    <div
+      id="ftWelcomeSplash"
+      class="ft-welcome-splash"
+      role="status"
+      aria-label="Welcome to FinTrack. Click anywhere to skip intro."
+      title="Click anywhere to skip"
+    >
+      <div class="ft-welcome-glow js-welcome-glow" aria-hidden="true"></div>
+      <div class="ft-welcome-stage">
+        <div class="ft-welcome-emblem">
+          <svg class="ft-welcome-ring" viewBox="0 0 88 88" aria-hidden="true">
+            <defs>
+              <linearGradient id="ftWelcomeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#2563eb"></stop>
+                <stop offset="50%" stop-color="#0891b2"></stop>
+                <stop offset="100%" stop-color="#059669"></stop>
+              </linearGradient>
+            </defs>
+            <circle cx="44" cy="44" r="40" stroke="var(--ft-border)"></circle>
+            <circle
+              id="ftWelcomeRingArc"
+              cx="44"
+              cy="44"
+              r="40"
+              stroke="url(#ftWelcomeGrad)"
+              stroke-dasharray="251.33"
+              stroke-dashoffset="251.33"
+            ></circle>
+          </svg>
+          <div class="ft-welcome-logo-box js-welcome-logo" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="4" rx="1.5"></rect>
+              <rect x="3" y="10" width="13" height="4" rx="1.5"></rect>
+              <rect x="3" y="16" width="9" height="4" rx="1.5"></rect>
+              <path d="M17 15l2 2 4-4"></path>
+            </svg>
+          </div>
+        </div>
+
+        <div class="ft-welcome-mask">
+          <div class="ft-welcome-heading js-welcome-title">Welcome to FinTrack</div>
+        </div>
+        <div class="ft-welcome-mask">
+          <div class="ft-welcome-sub js-welcome-sub">Multi-Ledger Expense &amp; Budget Hub</div>
+        </div>
+
+        <div class="ft-welcome-nodes" aria-hidden="true">
+          <span class="ft-welcome-node js-welcome-node">
+            <i class="bi bi-building-fill-check" style="color: var(--ft-ledger-corp);"></i>
+            <span>SQL Server</span>
+          </span>
+          <span class="ft-welcome-node js-welcome-node">
+            <i class="bi bi-safe2-fill" style="color: var(--ft-ledger-cash);"></i>
+            <span>MS Access</span>
+          </span>
+          <span class="ft-welcome-node js-welcome-node">
+            <i class="bi bi-cloud-check-fill" style="color: var(--ft-ledger-cloud);"></i>
+            <span>MySQL 8.0</span>
+          </span>
+        </div>
+
+        <div class="ft-welcome-progress" aria-hidden="true">
+          <div id="ftWelcomeProgressBar" class="ft-welcome-progress-bar"></div>
+        </div>
+        <div class="ft-welcome-hint js-welcome-hint">Preparing your ledgers · Click to skip</div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         TOP NAVIGATION BAR
+    ===================================================================== -->
+    <header class="ft-navbar">
+      <div class="container-fluid px-3 px-md-4 py-2" style="max-width: 1400px;">
+        <div class="d-flex align-items-center justify-content-between gap-2 gap-md-3 flex-wrap flex-sm-nowrap">
+          <!-- Brand Wordmark -->
+          <a href="#top" class="ft-brand" aria-label="FinTrack Multi-Ledger Home">
+            <span class="ft-brand-mark" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="4" rx="1.5"></rect>
+                <rect x="3" y="10" width="13" height="4" rx="1.5"></rect>
+                <rect x="3" y="16" width="9" height="4" rx="1.5"></rect>
+                <path d="M17 15l2 2 4-4"></path>
+              </svg>
+            </span>
+            <span>FinTrack</span>
+          </a>
+
+          <!-- Right Controls: Live Active Database Pill Badge + Theme Toggle -->
+          <div class="d-flex align-items-center gap-2 gap-md-3 ms-auto">
+            <div
+              id="activeDatabaseBadge"
+              class="ft-active-db-pill"
+              role="status"
+              aria-live="polite"
+              title="Currently selected database ledger"
+            >
+              <span id="activeDbIconWrap" class="ft-active-db-icon ft-ledger-icon--corporate" aria-hidden="true">
+                <i id="activeDbIcon" class="bi bi-database-fill"></i>
+              </span>
+              <span class="d-none d-md-inline ft-muted">Active Database:</span>
+              <span id="activeDbName" class="ft-db-name">Corporate Ledger</span>
+              <span id="activeDbDriver" class="ft-db-driver d-none d-lg-inline">· SQL Server Express</span>
+            </div>
+
+            <button
+              type="button"
+              id="themeToggleBtn"
+              class="ft-theme-toggle"
+              aria-label="Toggle dark and light theme"
+              aria-pressed="false"
+            >
+              <i id="themeToggleIcon" class="bi bi-moon-stars-fill" aria-hidden="true"></i>
+              <span id="themeToggleLabel" class="d-none d-sm-inline">Dark</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- =====================================================================
+         MAIN WORKSPACE
+    ===================================================================== -->
+    <main id="top" class="ft-workspace">
+      <!-- Page Heading -->
+      <div class="d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-2 mb-4">
+        <div>
+          <h1 class="h3 fw-bold mb-1">Multi-Ledger Expense &amp; Budget Hub</h1>
+          <p class="ft-section-subtitle mb-0">
+            Switch between database ledgers, log expenses, sync entries across all three providers, and inspect real-time spending analytics.
+          </p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <button type="button" id="resetDemoBtn" class="btn btn-sm btn-outline-secondary rounded-3 px-3 py-2 text-nowrap">
+            <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>Reset Demo Data
+          </button>
+        </div>
+      </div>
+
+      <!-- ===================================================================
+           SECTION 1: 3 INTERACTIVE DATABASE LEDGER CARDS
+      =================================================================== -->
+      <section aria-labelledby="ledgersHeading" class="mb-4">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <h2 id="ledgersHeading" class="ft-section-heading">Database Ledgers</h2>
+          <span class="ft-section-subtitle">Select a ledger to switch the active workspace</span>
+        </div>
+
+        <div class="row g-3 g-lg-4" id="ledgerCardGrid">
+          <!-- Ledger 1: Corporate Ledger (SQL Server Express — SqlClient) -->
+          <div class="col-12 col-md-4">
+            <button
+              type="button"
+              class="ft-ledger-card is-active js-stagger-ledger"
+              data-ledger="corporate"
+              aria-pressed="true"
+            >
+              <div class="d-flex align-items-start justify-content-between gap-2 w-100">
+                <div class="d-flex align-items-center gap-3">
+                  <span class="ft-ledger-icon ft-ledger-icon--corporate" aria-hidden="true">
+                    <i class="bi bi-building-fill-check"></i>
+                  </span>
+                  <div>
+                    <div class="ft-ledger-title">Corporate Ledger</div>
+                    <div class="ft-ledger-engine">SQL Server Express — SqlClient</div>
+                  </div>
+                </div>
+                <span class="ft-ledger-state" data-state-for="corporate">
+                  <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                  <span>Active</span>
+                </span>
+              </div>
+              <div class="ft-ledger-footer w-100">
+                <span class="ft-ledger-amount" id="ledgerTotal-corporate">$0.00</span>
+                <span class="ft-ledger-entries ft-tabular" id="ledgerCount-corporate">0 entries</span>
+              </div>
+            </button>
+          </div>
+
+          <!-- Ledger 2: Offline Petty Cash (Microsoft Access — OLE DB) -->
+          <div class="col-12 col-md-4">
+            <button
+              type="button"
+              class="ft-ledger-card js-stagger-ledger"
+              data-ledger="petty_cash"
+              aria-pressed="false"
+            >
+              <div class="d-flex align-items-start justify-content-between gap-2 w-100">
+                <div class="d-flex align-items-center gap-3">
+                  <span class="ft-ledger-icon ft-ledger-icon--petty_cash" aria-hidden="true">
+                    <i class="bi bi-safe2-fill"></i>
+                  </span>
+                  <div>
+                    <div class="ft-ledger-title">Offline Petty Cash</div>
+                    <div class="ft-ledger-engine">Microsoft Access — OLE DB</div>
+                  </div>
+                </div>
+                <span class="ft-ledger-state" data-state-for="petty_cash">
+                  <span>Switch</span>
+                </span>
+              </div>
+              <div class="ft-ledger-footer w-100">
+                <span class="ft-ledger-amount" id="ledgerTotal-petty_cash">$0.00</span>
+                <span class="ft-ledger-entries ft-tabular" id="ledgerCount-petty_cash">0 entries</span>
+              </div>
+            </button>
+          </div>
+
+          <!-- Ledger 3: Cloud Wallet (MySQL 8.0 — ODBC) -->
+          <div class="col-12 col-md-4">
+            <button
+              type="button"
+              class="ft-ledger-card js-stagger-ledger"
+              data-ledger="cloud_wallet"
+              aria-pressed="false"
+            >
+              <div class="d-flex align-items-start justify-content-between gap-2 w-100">
+                <div class="d-flex align-items-center gap-3">
+                  <span class="ft-ledger-icon ft-ledger-icon--cloud_wallet" aria-hidden="true">
+                    <i class="bi bi-cloud-check-fill"></i>
+                  </span>
+                  <div>
+                    <div class="ft-ledger-title">Cloud Wallet</div>
+                    <div class="ft-ledger-engine">MySQL 8.0 — ODBC</div>
+                  </div>
+                </div>
+                <span class="ft-ledger-state" data-state-for="cloud_wallet">
+                  <span>Switch</span>
+                </span>
+              </div>
+              <div class="ft-ledger-footer w-100">
+                <span class="ft-ledger-amount" id="ledgerTotal-cloud_wallet">$0.00</span>
+                <span class="ft-ledger-entries ft-tabular" id="ledgerCount-cloud_wallet">0 entries</span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Animated Multi-Ledger SVG Sync Conduit linking the 3 Database Providers -->
+        <div class="ft-conduit-wrap d-none d-md-block" aria-hidden="true">
+          <svg class="ft-conduit-svg" viewBox="0 0 1200 28" preserveAspectRatio="none">
+            <path class="ft-conduit-rail" d="M 200 2 L 200 16 L 1000 16 L 1000 2 M 600 2 L 600 16"></path>
+            <path id="conduitFlowCorp" class="ft-conduit-flow" stroke="var(--ft-ledger-corp)" d="M 200 2 L 200 16 L 600 16"></path>
+            <path id="conduitFlowCash" class="ft-conduit-flow" stroke="var(--ft-ledger-cash)" d="M 600 2 L 600 16 L 1000 16 L 1000 2"></path>
+            <path id="conduitFlowCloud" class="ft-conduit-flow" stroke="var(--ft-ledger-cloud)" d="M 1000 2 L 1000 16 L 200 16 L 200 2"></path>
+            <circle id="conduitNode-corporate" class="ft-conduit-node" cx="200" cy="16" r="5" fill="var(--ft-ledger-corp)"></circle>
+            <circle id="conduitNode-petty_cash" class="ft-conduit-node" cx="600" cy="16" r="3.5" fill="var(--ft-border-strong)"></circle>
+            <circle id="conduitNode-cloud_wallet" class="ft-conduit-node" cx="1000" cy="16" r="3.5" fill="var(--ft-border-strong)"></circle>
+          </svg>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           SECTION 2: ANIMATED KPI SUMMARY ROW
+      =================================================================== -->
+      <section aria-label="Ledger Key Performance Indicators" class="mb-4">
+        <div class="row g-3 g-lg-4">
+          <!-- KPI 1: Total Spent -->
+          <div class="col-12 col-md-4">
+            <div class="ft-panel ft-kpi-card js-stagger-kpi">
+              <div class="d-flex align-items-center justify-content-between">
+                <span class="ft-kpi-label">Total Spent</span>
+                <span class="ft-kpi-icon" aria-hidden="true">
+                  <i class="bi bi-cash-stack"></i>
+                </span>
+              </div>
+              <div class="ft-kpi-value" id="kpiTotalSpent">$0.00</div>
+              <div class="ft-kpi-meta">
+                <span id="kpiAvgMeta" class="ft-tabular">Avg $0.00 per transaction</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI 2: Total Transactions -->
+          <div class="col-12 col-md-4">
+            <div class="ft-panel ft-kpi-card js-stagger-kpi">
+              <div class="d-flex align-items-center justify-content-between">
+                <span class="ft-kpi-label">Total Transactions</span>
+                <span class="ft-kpi-icon" aria-hidden="true">
+                  <i class="bi bi-receipt"></i>
+                </span>
+              </div>
+              <div class="ft-kpi-value" id="kpiTotalCount">0</div>
+              <div class="ft-kpi-meta">
+                <span id="kpiLedgerScopeMeta">Recorded in Corporate Ledger</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI 3: Top Spending Category -->
+          <div class="col-12 col-md-4">
+            <div class="ft-panel ft-kpi-card js-stagger-kpi">
+              <div class="d-flex align-items-center justify-content-between">
+                <span class="ft-kpi-label">Top Spending Category</span>
+                <span class="ft-kpi-icon" aria-hidden="true">
+                  <i class="bi bi-pie-chart-fill"></i>
+                </span>
+              </div>
+              <div class="ft-kpi-value ft-kpi-value--text" id="kpiTopCategory">—</div>
+              <div class="ft-kpi-meta">
+                <span id="kpiTopCategoryMeta" class="ft-tabular">No spending logged yet</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           SECTION 3: INTERACTIVE ANALYTICS & CRUD WORKSPACE (2-COLUMN)
+      =================================================================== -->
+      <section aria-label="Expense Entry, Ledger Table, and Analytics">
+        <div class="row g-4 align-items-start">
+          <!-- LEFT COLUMN: Add Expense Form + Category Spending Doughnut Chart -->
+          <div class="col-12 col-lg-5 col-xl-4 d-flex flex-column gap-4 js-stagger-workspace">
+            <!-- Add Expense Card (ASP.NET Core MVC Razor-ready <form>) -->
+            <div class="ft-panel">
+              <div class="ft-panel-header">
+                <div>
+                  <h2 class="ft-section-heading">Add Expense</h2>
+                  <div class="ft-section-subtitle">
+                    Target: <strong id="formTargetLedgerLabel" class="text-body">Corporate Ledger</strong>
+                  </div>
+                </div>
+                <i class="bi bi-plus-square-fill text-primary fs-5" aria-hidden="true"></i>
+              </div>
+
+              <div class="ft-panel-body">
+                <!--
+                  ASP.NET Core MVC Integration Note:
+                  Replace action="/Expenses/Create" with asp-controller="Expenses" asp-action="Create".
+                  All inputs carry clean PascalCase `name` attributes matching ExpenseViewModel properties.
+                -->
+                <form
+                  id="addExpenseForm"
+                  name="AddExpenseForm"
+                  method="post"
+                  action="/Expenses/Create"
+                  novalidate
+                >
+                  <input type="hidden" id="expenseLedgerKey" name="LedgerKey" value="corporate" />
+                  <input type="hidden" id="expenseSyncAll" name="SyncAllLedgers" value="false" />
+
+                  <div class="mb-3">
+                    <label for="expenseTitle" class="form-label">Title / Description</label>
+                    <input
+                      type="text"
+                      class="form-control"
+                      id="expenseTitle"
+                      name="Title"
+                      placeholder="e.g., Q4 Client Lunch or Flight Ticket"
+                      maxlength="120"
+                      required
+                    />
+                    <div class="invalid-feedback">Please enter an expense title or description.</div>
+                  </div>
+
+                  <div class="row g-3 mb-3">
+                    <div class="col-12 col-sm-6">
+                      <label for="expenseCategory" class="form-label">Category</label>
+                      <select class="form-select" id="expenseCategory" name="Category" required>
+                        <option value="Food">Food</option>
+                        <option value="Travel">Travel</option>
+                        <option value="Bills">Bills</option>
+                        <option value="Shopping">Shopping</option>
+                        <option value="Health">Health</option>
+                        <option value="Other">Other</option>
+                      </select>
+                    </div>
+
+                    <div class="col-12 col-sm-6">
+                      <label for="expenseAmount" class="form-label">Amount</label>
+                      <div class="input-group">
+                        <span class="input-group-text">$</span>
+                        <input
+                          type="number"
+                          class="form-control ft-mono"
+                          id="expenseAmount"
+                          name="Amount"
+                          placeholder="0.00"
+                          step="0.01"
+                          min="0.01"
+                          max="9999999.99"
+                          required
+                        />
+                        <div class="invalid-feedback">Enter a valid amount greater than 0.</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="mb-3">
+                    <label for="expenseDate" class="form-label">Date</label>
+                    <input
+                      type="date"
+                      class="form-control ft-mono"
+                      id="expenseDate"
+                      name="ExpenseDate"
+                      required
+                    />
+                    <div class="invalid-feedback">Please choose a valid transaction date.</div>
+                  </div>
+
+                  <div class="mb-4">
+                    <label for="expenseNotes" class="form-label">
+                      Notes <span class="fw-normal ft-muted">(optional)</span>
+                    </label>
+                    <textarea
+                      class="form-control"
+                      id="expenseNotes"
+                      name="Notes"
+                      rows="2"
+                      maxlength="240"
+                      placeholder="Receipt number, cost center, or reimbursement details..."
+                    ></textarea>
+                  </div>
+
+                  <div class="d-grid gap-2">
+                    <button
+                      type="submit"
+                      id="btnSaveSingle"
+                      name="SubmitAction"
+                      value="single"
+                      class="btn ft-btn-primary d-inline-flex align-items-center justify-content-center gap-2"
+                    >
+                      <i class="bi bi-check2-circle" aria-hidden="true"></i>
+                      <span>Save to Selected Ledger</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      id="btnSyncAll"
+                      name="SubmitAction"
+                      value="sync_all"
+                      class="btn ft-btn-sync d-inline-flex align-items-center justify-content-center gap-2"
+                    >
+                      <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+                      <span>Sync to All 3 Ledgers</span>
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <!-- Animated Category Spending Doughnut Chart -->
+            <div class="ft-panel">
+              <div class="ft-panel-header">
+                <div>
+                  <h2 class="ft-section-heading">Spending by Category</h2>
+                  <div class="ft-section-subtitle" id="doughnutSubtitle">Corporate Ledger breakdown</div>
+                </div>
+                <span class="ft-mono small ft-muted" id="doughnutCategoryCount">0 categories</span>
+              </div>
+              <div class="ft-panel-body">
+                <div class="ft-doughnut-wrap">
+                  <canvas id="categoryDoughnutChart" aria-label="Category spending doughnut chart"></canvas>
+                  <div class="ft-doughnut-center" id="doughnutCenterOverlay">
+                    <span class="ft-doughnut-sub">Active Total</span>
+                    <span class="ft-doughnut-total" id="doughnutCenterTotal">$0.00</span>
+                  </div>
+                </div>
+                <div id="doughnutEmptyState" class="text-center py-4 d-none">
+                  <i class="bi bi-pie-chart fs-2 ft-muted d-block mb-2" aria-hidden="true"></i>
+                  <p class="small ft-muted mb-0">Add an expense to visualize category shares.</p>
+                </div>
+                <div id="doughnutLegend" class="ft-legend-list"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN: Expense Ledger Table + Monthly / Ledger Bar Chart -->
+          <div class="col-12 col-lg-7 col-xl-8 d-flex flex-column gap-4 js-stagger-workspace">
+            <!-- Expense Ledger Table Panel -->
+            <div class="ft-panel">
+              <div class="ft-panel-header">
+                <div>
+                  <h2 class="ft-section-heading">Expense Ledger</h2>
+                  <div class="ft-section-subtitle">
+                    <span id="tableSubtitle">Showing Corporate Ledger records</span>
+                    <span aria-hidden="true"> · </span>
+                    <span id="tableResultCount" class="ft-tabular">0 shown</span>
+                  </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-2">
+                  <label for="sortExpenses" class="visually-hidden">Sort expenses</label>
+                  <select id="sortExpenses" name="SortBy" class="form-select form-select-sm" style="min-height: 36px; width: auto;">
+                    <option value="date_desc">Newest First</option>
+                    <option value="date_asc">Oldest First</option>
+                    <option value="amount_desc">Highest Amount</option>
+                    <option value="amount_asc">Lowest Amount</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Search & Category Filter Controls -->
+              <div class="px-3 px-md-4 pt-3 pb-3 border-bottom" style="border-color: var(--ft-border) !important;">
+                <div class="d-flex flex-column gap-3">
+                  <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <div class="ft-search-wrap">
+                      <i class="bi bi-search" aria-hidden="true"></i>
+                      <label for="searchExpenses" class="visually-hidden">Search expenses</label>
+                      <input
+                        type="search"
+                        id="searchExpenses"
+                        name="SearchQuery"
+                        class="form-control"
+                        placeholder="Search by title, notes, category, or date..."
+                        autocomplete="off"
+                      />
+                    </div>
+                  </div>
+
+                  <div class="ft-filter-bar" id="categoryFilterBar" role="group" aria-label="Filter expenses by category">
+                    <button type="button" class="ft-filter-pill is-active" data-category="All" aria-pressed="true">All</button>
+                    <button type="button" class="ft-filter-pill" data-category="Food" aria-pressed="false">Food</button>
+                    <button type="button" class="ft-filter-pill" data-category="Travel" aria-pressed="false">Travel</button>
+                    <button type="button" class="ft-filter-pill" data-category="Bills" aria-pressed="false">Bills</button>
+                    <button type="button" class="ft-filter-pill" data-category="Shopping" aria-pressed="false">Shopping</button>
+                    <button type="button" class="ft-filter-pill" data-category="Health" aria-pressed="false">Health</button>
+                    <button type="button" class="ft-filter-pill" data-category="Other" aria-pressed="false">Other</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Responsive Expense Table -->
+              <div class="table-responsive">
+                <table class="table table-hover ft-table" id="expenseLedgerTable">
+                  <thead>
+                    <tr>
+                      <th scope="col">Expense</th>
+                      <th scope="col">Category</th>
+                      <th scope="col">Date</th>
+                      <th scope="col" class="text-end">Amount</th>
+                      <th scope="col" class="text-end">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="expenseTableBody"></tbody>
+                </table>
+              </div>
+
+              <!-- Empty State -->
+              <div id="tableEmptyState" class="text-center py-5 px-3 d-none">
+                <i class="bi bi-journal-x fs-1 ft-muted d-block mb-2" aria-hidden="true"></i>
+                <h3 class="h6 fw-bold mb-1" id="emptyStateTitle">No matching expenses found</h3>
+                <p class="small ft-muted mb-3" id="emptyStateCopy">
+                  Try clearing your search or category filter, or add a new transaction to this ledger.
+                </p>
+                <button type="button" id="clearFiltersBtn" class="btn btn-sm btn-outline-primary rounded-3 px-3">
+                  Clear Filters
+                </button>
+              </div>
+            </div>
+
+            <!-- Monthly & Multi-Ledger Comparison Bar Chart -->
+            <div class="ft-panel">
+              <div class="ft-panel-header">
+                <div>
+                  <h2 class="ft-section-heading" id="barChartTitle">Monthly Spending Trend</h2>
+                  <div class="ft-section-subtitle" id="barChartSubtitle">
+                    Aggregated monthly totals for Corporate Ledger
+                  </div>
+                </div>
+                <div class="ft-segmented" role="group" aria-label="Bar chart view mode">
+                  <button
+                    type="button"
+                    class="ft-segmented-btn is-active"
+                    data-bar-mode="monthly"
+                    aria-pressed="true"
+                  >
+                    Monthly Trend
+                  </button>
+                  <button
+                    type="button"
+                    class="ft-segmented-btn"
+                    data-bar-mode="ledgers"
+                    aria-pressed="false"
+                  >
+                    Compare Ledgers
+                  </button>
+                </div>
+              </div>
+              <div class="ft-panel-body">
+                <div class="ft-bar-wrap">
+                  <canvas id="comparisonBarChart" aria-label="Monthly and ledger spending bar chart"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Quiet Structural Footer -->
+    <footer class="ft-footer">
+      <div class="container-fluid px-3 px-md-4 d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2" style="max-width: 1400px;">
+        <span>FinTrack — Multi-Ledger Expense &amp; Budget Hub</span>
+        <span class="ft-mono" style="font-size: 0.76rem;">SqlClient · OLE DB · MySQL ODBC · ASP.NET Core MVC Ready</span>
+      </div>
+    </footer>
+
+    <!-- =====================================================================
+         BOOTSTRAP 5 EDIT EXPENSE MODAL (RAZOR-READY FORM)
+    ===================================================================== -->
+    <div
+      class="modal fade"
+      id="editExpenseModal"
+      tabindex="-1"
+      aria-labelledby="editExpenseModalLabel"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header px-4 py-3">
+            <div>
+              <h2 class="modal-title h5 fw-bold mb-0" id="editExpenseModalLabel">Edit Expense Entry</h2>
+              <small class="ft-muted" id="editModalLedgerCaption">Corporate Ledger</small>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+
+          <form
+            id="editExpenseForm"
+            name="EditExpenseForm"
+            method="post"
+            action="/Expenses/Edit"
+            novalidate
+          >
+            <div class="modal-body px-4 py-3">
+              <input type="hidden" id="editExpenseId" name="Id" />
+              <input type="hidden" id="editLedgerKey" name="LedgerKey" />
+
+              <div class="mb-3">
+                <label for="editExpenseTitle" class="form-label">Title / Description</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="editExpenseTitle"
+                  name="Title"
+                  maxlength="120"
+                  required
+                />
+                <div class="invalid-feedback">Please enter an expense title.</div>
+              </div>
+
+              <div class="row g-3 mb-3">
+                <div class="col-12 col-sm-6">
+                  <label for="editExpenseCategory" class="form-label">Category</label>
+                  <select class="form-select" id="editExpenseCategory" name="Category" required>
+                    <option value="Food">Food</option>
+                    <option value="Travel">Travel</option>
+                    <option value="Bills">Bills</option>
+                    <option value="Shopping">Shopping</option>
+                    <option value="Health">Health</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+
+                <div class="col-12 col-sm-6">
+                  <label for="editExpenseAmount" class="form-label">Amount</label>
+                  <div class="input-group">
+                    <span class="input-group-text">$</span>
+                    <input
+                      type="number"
+                      class="form-control ft-mono"
+                      id="editExpenseAmount"
+                      name="Amount"
+                      step="0.01"
+                      min="0.01"
+                      max="9999999.99"
+                      required
+                    />
+                    <div class="invalid-feedback">Enter an amount greater than 0.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label for="editExpenseDate" class="form-label">Date</label>
+                <input
+                  type="date"
+                  class="form-control ft-mono"
+                  id="editExpenseDate"
+                  name="ExpenseDate"
+                  required
+                />
+                <div class="invalid-feedback">Please select a valid date.</div>
+              </div>
+
+              <div class="mb-1">
+                <label for="editExpenseNotes" class="form-label">Notes</label>
+                <textarea
+                  class="form-control"
+                  id="editExpenseNotes"
+                  name="Notes"
+                  rows="2"
+                  maxlength="240"
+                ></textarea>
+              </div>
+            </div>
+
+            <div class="modal-footer px-4 py-3">
+              <button type="button" class="btn btn-outline-secondary rounded-3 px-3" data-bs-dismiss="modal">
+                Cancel
+              </button>
+              <button type="submit" class="btn ft-btn-primary px-4">
+                <i class="bi bi-check2 me-1" aria-hidden="true"></i>Save Changes
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         BOOTSTRAP 5 TOAST CONTAINER
+    ===================================================================== -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1080;">
+      <div
+        id="fintrackToast"
+        class="toast ft-toast"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        <div class="d-flex align-items-center p-3 gap-2">
+          <i id="toastIcon" class="bi bi-check-circle-fill text-success fs-5" aria-hidden="true"></i>
+          <div class="me-auto">
+            <div id="toastTitle" class="fw-bold small">Saved</div>
+            <div id="toastMessage" class="small ft-muted">Expense recorded successfully.</div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         CDN SCRIPTS (BOOTSTRAP 5.3, GSAP 3, CHART.JS 4, SWEETALERT2)
+    ===================================================================== -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+
+    <script>
+      /* =====================================================================
+         FINTRACK MULTI-LEDGER APPLICATION CONTROLLER
+         ---------------------------------------------------------------------
+         ASP.NET Core MVC / ADO.NET Integration Architecture:
+         - Replace `StorageAdapter` methods below with fetch() calls to your
+           ASP.NET Core MVC Controller endpoints:
+             GET    /Expenses/List?ledgerKey={key}
+             POST   /Expenses/Create         (SqlClient / OleDb / MySqlOdbc)
+             POST   /Expenses/SyncAll        (Distributed multi-ledger insert)
+             POST   /Expenses/Edit           (Update by Id + LedgerKey)
+             POST   /Expenses/Delete         (Delete by Id + LedgerKey)
+      ===================================================================== */
+      (function () {
+        'use strict';
+
+        const STORAGE_KEY_DATA = 'fintrack_multi_ledger_v1';
+        const STORAGE_KEY_THEME = 'fintrack_theme';
+        const prefersReducedMotion =
+          window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // Ledger definitions matching ADO.NET data providers
+        const LEDGERS = {
+          corporate: {
+            key: 'corporate',
+            name: 'Corporate Ledger',
+            engine: 'SQL Server Express — SqlClient',
+            shortEngine: 'SQL Server Express',
+            icon: 'bi-building-fill-check',
+            badgeIconClass: 'ft-ledger-icon--corporate',
+            colorLight: '#2563eb',
+            colorDark: '#3b82f6'
+          },
+          petty_cash: {
+            key: 'petty_cash',
+            name: 'Offline Petty Cash',
+            engine: 'Microsoft Access — OLE DB',
+            shortEngine: 'MS Access OLE DB',
+            icon: 'bi-safe2-fill',
+            badgeIconClass: 'ft-ledger-icon--petty_cash',
+            colorLight: '#059669',
+            colorDark: '#10b981'
+          },
+          cloud_wallet: {
+            key: 'cloud_wallet',
+            name: 'Cloud Wallet',
+            engine: 'MySQL 8.0 — ODBC',
+            shortEngine: 'MySQL 8.0 ODBC',
+            icon: 'bi-cloud-check-fill',
+            badgeIconClass: 'ft-ledger-icon--cloud_wallet',
+            colorLight: '#0891b2',
+            colorDark: '#06b6d4'
+          }
+        };
+
+        // Category metadata: semantic color + icon + label (no hue-only signaling)
+        const CATEGORIES = {
+          Food: { color: '#d97706', darkColor: '#f59e0b', icon: 'bi-cup-hot-fill' },
+          Travel: { color: '#2563eb', darkColor: '#3b82f6', icon: 'bi-airplane-fill' },
+          Bills: { color: '#0891b2', darkColor: '#06b6d4', icon: 'bi-lightning-charge-fill' },
+          Shopping: { color: '#7c3aed', darkColor: '#8b5cf6', icon: 'bi-bag-fill' },
+          Health: { color: '#059669', darkColor: '#10b981', icon: 'bi-heart-pulse-fill' },
+          Other: { color: '#64748b', darkColor: '#94a3b8', icon: 'bi-tag-fill' }
+        };
+
+        const VALID_CATEGORIES = Object.keys(CATEGORIES);
+
+        // Realistic default multi-ledger dataset
+        function getDefaultSeedData() {
+          return {
+            corporate: [
+              {
+                id: 'corp-101',
+                title: 'Q4 Executive Client Dinner — Harbor Grill',
+                category: 'Food',
+                amount: 485.0,
+                date: '2026-12-09',
+                notes: '6 attendees; approved under Q4 client hospitality'
+              },
+              {
+                id: 'corp-102',
+                title: 'Delta Flight — Chicago Regional Summit',
+                category: 'Travel',
+                amount: 642.5,
+                date: '2026-12-06',
+                notes: 'Round-trip economy plus; confirmation #DL8842'
+              },
+              {
+                id: 'corp-103',
+                title: 'Cloud Staging & Database Hosting',
+                category: 'Bills',
+                amount: 1240.0,
+                date: '2026-12-02',
+                notes: 'Monthly production & staging SQL compute invoice'
+              },
+              {
+                id: 'corp-104',
+                title: 'Ergonomic Monitor Arms (4x Units)',
+                category: 'Shopping',
+                amount: 518.0,
+                date: '2026-11-28',
+                notes: 'Engineering floor workstation upgrade'
+              },
+              {
+                id: 'corp-105',
+                title: 'Annual Ergonomics & Wellness Stipend',
+                category: 'Health',
+                amount: 320.0,
+                date: '2026-11-21',
+                notes: 'Employee preventive care reimbursement'
+              },
+              {
+                id: 'corp-106',
+                title: 'Airport Transfer & Summit Parking',
+                category: 'Travel',
+                amount: 114.25,
+                date: '2026-11-15',
+                notes: 'Bundled ground transit receipts'
+              },
+              {
+                id: 'corp-107',
+                title: 'Enterprise Fiber Internet & VoIP',
+                category: 'Bills',
+                amount: 389.0,
+                date: '2026-11-05',
+                notes: 'Primary HQ symmetrical 1Gbps circuit'
+              },
+              {
+                id: 'corp-108',
+                title: 'Boardroom Catering — Q4 Product Review',
+                category: 'Food',
+                amount: 276.4,
+                date: '2026-10-24',
+                notes: 'Working lunch for 14 stakeholders'
+              },
+              {
+                id: 'corp-109',
+                title: 'Wildcard SSL Certificate Renewal',
+                category: 'Other',
+                amount: 165.0,
+                date: '2026-10-12',
+                notes: 'Multi-year corporate TLS security renewal'
+              }
+            ],
+            petty_cash: [
+              {
+                id: 'cash-201',
+                title: 'Artisan Coffee Beans & Pantry Restock',
+                category: 'Food',
+                amount: 84.5,
+                date: '2026-12-10',
+                notes: 'Breakroom espresso & oat milk supply'
+              },
+              {
+                id: 'cash-202',
+                title: 'Courier Express — Signed Contract Packet',
+                category: 'Travel',
+                amount: 46.0,
+                date: '2026-12-07',
+                notes: 'Same-day downtown legal messenger'
+              },
+              {
+                id: 'cash-203',
+                title: 'First-Aid Cabinet Replenishment',
+                category: 'Health',
+                amount: 62.75,
+                date: '2026-12-03',
+                notes: 'Quarterly workplace compliance kit restock'
+              },
+              {
+                id: 'cash-204',
+                title: 'Laser Toner & A4 Paper Reams',
+                category: 'Shopping',
+                amount: 139.9,
+                date: '2026-11-26',
+                notes: 'Front desk reception supply order'
+              },
+              {
+                id: 'cash-205',
+                title: 'Municipal Spring Water Delivery',
+                category: 'Bills',
+                amount: 58.0,
+                date: '2026-11-18',
+                notes: 'Four 5-gallon dispenser bottles'
+              },
+              {
+                id: 'cash-206',
+                title: 'Team Milestone Bakery Cake',
+                category: 'Food',
+                amount: 54.0,
+                date: '2026-11-09',
+                notes: 'November team celebrations'
+              },
+              {
+                id: 'cash-207',
+                title: 'Hardware Store — Cable Ties & Locks',
+                category: 'Other',
+                amount: 37.25,
+                date: '2026-10-22',
+                notes: 'Network closet cable management'
+              }
+            ],
+            cloud_wallet: [
+              {
+                id: 'cloud-301',
+                title: 'UI Design & Prototyping Team Seats',
+                category: 'Bills',
+                amount: 216.0,
+                date: '2026-12-08',
+                notes: 'Monthly SaaS subscription billing'
+              },
+              {
+                id: 'cloud-302',
+                title: 'High-Speed Rail Commuter Pass',
+                category: 'Travel',
+                amount: 188.0,
+                date: '2026-12-04',
+                notes: 'Metro zone monthly transit renewal'
+              },
+              {
+                id: 'cloud-303',
+                title: 'UX Research Workshop Lunch',
+                category: 'Food',
+                amount: 128.6,
+                date: '2026-12-01',
+                notes: 'Working lunch with 4 usability participants'
+              },
+              {
+                id: 'cloud-304',
+                title: 'Noise-Cancelling Headset Replacement',
+                category: 'Shopping',
+                amount: 299.0,
+                date: '2026-11-24',
+                notes: 'Remote client call audio clarity upgrade'
+              },
+              {
+                id: 'cloud-305',
+                title: 'Physiotherapy & Posture Session',
+                category: 'Health',
+                amount: 145.0,
+                date: '2026-11-16',
+                notes: 'Covered under personal wellness budget'
+              },
+              {
+                id: 'cloud-306',
+                title: 'Object Storage & Edge CDN Overage',
+                category: 'Bills',
+                amount: 94.8,
+                date: '2026-11-04',
+                notes: 'Static asset delivery bandwidth'
+              },
+              {
+                id: 'cloud-307',
+                title: 'Early-Morning Airport Ride-Share',
+                category: 'Travel',
+                amount: 67.4,
+                date: '2026-10-29',
+                notes: '05:30 AM terminal departure transfer'
+              },
+              {
+                id: 'cloud-308',
+                title: 'FinTech Architecture Dev Day Pass',
+                category: 'Other',
+                amount: 250.0,
+                date: '2026-10-15',
+                notes: 'Full-access conference registration'
+              }
+            ]
+          };
+        }
+
+        // Application State
+        const state = {
+          activeLedger: 'corporate',
+          selectedCategory: 'All',
+          searchQuery: '',
+          sortBy: 'date_desc',
+          barChartMode: 'monthly',
+          lastAddedId: null,
+          kpiProxy: { totalSpent: 0, totalCount: 0 },
+          data: loadData()
+        };
+
+        // Chart & Bootstrap Component Instances
+        let doughnutChart = null;
+        let barChart = null;
+        let editModalInstance = null;
+        let toastInstance = null;
+
+        // DOM References
+        const dom = {
+          html: document.documentElement,
+          themeToggleBtn: document.getElementById('themeToggleBtn'),
+          themeToggleIcon: document.getElementById('themeToggleIcon'),
+          themeToggleLabel: document.getElementById('themeToggleLabel'),
+
+          activeDbIconWrap: document.getElementById('activeDbIconWrap'),
+          activeDbIcon: document.getElementById('activeDbIcon'),
+          activeDbName: document.getElementById('activeDbName'),
+          activeDbDriver: document.getElementById('activeDbDriver'),
+
+          ledgerCards: document.querySelectorAll('.ft-ledger-card'),
+          resetDemoBtn: document.getElementById('resetDemoBtn'),
+
+          kpiTotalSpent: document.getElementById('kpiTotalSpent'),
+          kpiAvgMeta: document.getElementById('kpiAvgMeta'),
+          kpiTotalCount: document.getElementById('kpiTotalCount'),
+          kpiLedgerScopeMeta: document.getElementById('kpiLedgerScopeMeta'),
+          kpiTopCategory: document.getElementById('kpiTopCategory'),
+          kpiTopCategoryMeta: document.getElementById('kpiTopCategoryMeta'),
+
+          addExpenseForm: document.getElementById('addExpenseForm'),
+          formTargetLedgerLabel: document.getElementById('formTargetLedgerLabel'),
+          expenseLedgerKey: document.getElementById('expenseLedgerKey'),
+          expenseSyncAll: document.getElementById('expenseSyncAll'),
+          expenseTitle: document.getElementById('expenseTitle'),
+          expenseCategory: document.getElementById('expenseCategory'),
+          expenseAmount: document.getElementById('expenseAmount'),
+          expenseDate: document.getElementById('expenseDate'),
+          expenseNotes: document.getElementById('expenseNotes'),
+          btnSaveSingle: document.getElementById('btnSaveSingle'),
+          btnSyncAll: document.getElementById('btnSyncAll'),
+
+          searchExpenses: document.getElementById('searchExpenses'),
+          sortExpenses: document.getElementById('sortExpenses'),
+          categoryFilterBar: document.getElementById('categoryFilterBar'),
+          filterPills: document.querySelectorAll('.ft-filter-pill'),
+          tableSubtitle: document.getElementById('tableSubtitle'),
+          tableResultCount: document.getElementById('tableResultCount'),
+          expenseTableBody: document.getElementById('expenseTableBody'),
+          tableEmptyState: document.getElementById('tableEmptyState'),
+          emptyStateTitle: document.getElementById('emptyStateTitle'),
+          emptyStateCopy: document.getElementById('emptyStateCopy'),
+          clearFiltersBtn: document.getElementById('clearFiltersBtn'),
+
+          doughnutCanvas: document.getElementById('categoryDoughnutChart'),
+          doughnutSubtitle: document.getElementById('doughnutSubtitle'),
+          doughnutCategoryCount: document.getElementById('doughnutCategoryCount'),
+          doughnutCenterOverlay: document.getElementById('doughnutCenterOverlay'),
+          doughnutCenterTotal: document.getElementById('doughnutCenterTotal'),
+          doughnutEmptyState: document.getElementById('doughnutEmptyState'),
+          doughnutLegend: document.getElementById('doughnutLegend'),
+
+          barCanvas: document.getElementById('comparisonBarChart'),
+          barChartTitle: document.getElementById('barChartTitle'),
+          barChartSubtitle: document.getElementById('barChartSubtitle'),
+          barModeBtns: document.querySelectorAll('[data-bar-mode]'),
+
+          editModalEl: document.getElementById('editExpenseModal'),
+          editModalLedgerCaption: document.getElementById('editModalLedgerCaption'),
+          editExpenseForm: document.getElementById('editExpenseForm'),
+          editExpenseId: document.getElementById('editExpenseId'),
+          editLedgerKey: document.getElementById('editLedgerKey'),
+          editExpenseTitle: document.getElementById('editExpenseTitle'),
+          editExpenseCategory: document.getElementById('editExpenseCategory'),
+          editExpenseAmount: document.getElementById('editExpenseAmount'),
+          editExpenseDate: document.getElementById('editExpenseDate'),
+          editExpenseNotes: document.getElementById('editExpenseNotes'),
+
+          toastEl: document.getElementById('fintrackToast'),
+          toastIcon: document.getElementById('toastIcon'),
+          toastTitle: document.getElementById('toastTitle'),
+          toastMessage: document.getElementById('toastMessage')
+        };
+
+        /* ===================================================================
+           UTILITY HELPERS
+        =================================================================== */
+        function escapeHtml(value) {
+          return String(value == null ? '' : value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+        }
+
+        function formatCurrency(amount) {
+          const num = Number(amount) || 0;
+          return new Intl.NumberFormat('en-US', {
+            style: 'currency',
+            currency: 'USD',
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+          }).format(num);
+        }
+
+        function formatDisplayDate(isoDate) {
+          if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return isoDate || '—';
+          const parts = isoDate.split('-');
+          const dateObj = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+          return dateObj.toLocaleDateString('en-US', {
+            month: 'short',
+            day: '2-digit',
+            year: 'numeric'
+          });
+        }
+
+        function getTodayIsoDate() {
+          const now = new Date();
+          const yyyy = now.getFullYear();
+          const mm = String(now.getMonth() + 1).padStart(2, '0');
+          const dd = String(now.getDate()).padStart(2, '0');
+          return yyyy + '-' + mm + '-' + dd;
+        }
+
+        function generateId(prefix) {
+          return prefix + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
+        }
+
+        function isDarkTheme() {
+          return dom.html.getAttribute('data-bs-theme') === 'dark';
+        }
+
+        function getSwalThemeOptions() {
+          const dark = isDarkTheme();
+          return {
+            background: dark ? '#11192c' : '#ffffff',
+            color: dark ? '#f8fafc' : '#0f172a',
+            confirmButtonColor: dark ? '#3b82f6' : '#2563eb',
+            cancelButtonColor: dark ? '#334155' : '#64748b'
+          };
+        }
+
+        /* ===================================================================
+           LOCAL PERSISTENCE (REPLACE WITH ASP.NET CORE ADO.NET ENDPOINTS)
+        =================================================================== */
+        function loadData() {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY_DATA);
+            if (!raw) return getDefaultSeedData();
+            const parsed = JSON.parse(raw);
+            if (
+              parsed &&
+              Array.isArray(parsed.corporate) &&
+              Array.isArray(parsed.petty_cash) &&
+              Array.isArray(parsed.cloud_wallet)
+            ) {
+              return parsed;
+            }
+          } catch (err) {
+            // Fall back cleanly to default demo records
+          }
+          return getDefaultSeedData();
+        }
+
+        function saveData() {
+          try {
+            localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(state.data));
+          } catch (err) {
+            // Ignore quota errors gracefully
+          }
+        }
+
+        /* ===================================================================
+           THEME MANAGEMENT (LIGHT / DARK PERSISTED IN LOCALSTORAGE)
+        =================================================================== */
+        function syncThemeToggleUI() {
+          const dark = isDarkTheme();
+          dom.themeToggleBtn.setAttribute('aria-pressed', String(dark));
+          dom.themeToggleIcon.className = dark ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
+          dom.themeToggleLabel.textContent = dark ? 'Light' : 'Dark';
+        }
+
+        function toggleTheme(event) {
+          const nextTheme = isDarkTheme() ? 'light' : 'dark';
+          FinTrackFX.playThemeWave(dom.themeToggleBtn, nextTheme);
+          dom.html.setAttribute('data-bs-theme', nextTheme);
+          try {
+            localStorage.setItem(STORAGE_KEY_THEME, nextTheme);
+          } catch (e) {}
+          syncThemeToggleUI();
+          FinTrackFX.updateAmbientAccent(state.activeLedger);
+          renderCharts();
+        }
+
+        /* ===================================================================
+           TOAST FEEDBACK
+        =================================================================== */
+        function showToast(title, message, variant) {
+          if (!toastInstance && typeof bootstrap !== 'undefined') {
+            toastInstance = new bootstrap.Toast(dom.toastEl, { delay: 3200 });
+          }
+          const iconMap = {
+            success: 'bi bi-check-circle-fill text-success fs-5',
+            info: 'bi bi-info-circle-fill text-primary fs-5',
+            danger: 'bi bi-trash3-fill text-danger fs-5'
+          };
+          dom.toastIcon.className = iconMap[variant] || iconMap.success;
+          dom.toastTitle.textContent = title;
+          dom.toastMessage.textContent = message;
+          if (toastInstance) {
+            toastInstance.show();
+          }
+        }
+
+        /* ===================================================================
+           LEDGER CALCULATIONS & RENDERERS
+        =================================================================== */
+        function getActiveExpenses() {
+          return state.data[state.activeLedger] || [];
+        }
+
+        function getFilteredExpenses() {
+          const list = getActiveExpenses();
+          const query = state.searchQuery.trim().toLowerCase();
+
+          const filtered = list.filter(function (item) {
+            const catMatch = state.selectedCategory === 'All' || item.category === state.selectedCategory;
+            if (!catMatch) return false;
+            if (!query) return true;
+            return (
+              item.title.toLowerCase().includes(query) ||
+              item.category.toLowerCase().includes(query) ||
+              (item.notes && item.notes.toLowerCase().includes(query)) ||
+              item.date.toLowerCase().includes(query) ||
+              String(item.amount).includes(query)
+            );
+          });
+
+          return filtered.slice().sort(function (a, b) {
+            switch (state.sortBy) {
+              case 'date_asc':
+                return a.date.localeCompare(b.date);
+              case 'amount_desc':
+                return b.amount - a.amount;
+              case 'amount_asc':
+                return a.amount - b.amount;
+              case 'date_desc':
+              default:
+                return b.date.localeCompare(a.date);
+            }
+          });
+        }
+
+        function renderActiveDatabaseBadge() {
+          const ledger = LEDGERS[state.activeLedger];
+          dom.activeDbName.textContent = ledger.name;
+          dom.activeDbDriver.textContent = '· ' + ledger.shortEngine;
+          dom.activeDbIcon.className = 'bi ' + ledger.icon;
+          dom.activeDbIconWrap.className = 'ft-active-db-icon ' + ledger.badgeIconClass;
+
+          dom.formTargetLedgerLabel.textContent = ledger.name;
+          dom.expenseLedgerKey.value = ledger.key;
+
+          if (typeof gsap !== 'undefined' && !prefersReducedMotion) {
+            gsap.fromTo(
+              '#activeDatabaseBadge',
+              { scale: 0.94 },
+              { scale: 1, duration: 0.34, ease: 'back.out(2.2)', clearProps: 'transform' }
+            );
+            gsap.fromTo(
+              dom.activeDbIconWrap,
+              { rotate: -180, scale: 0.7 },
+              { rotate: 0, scale: 1, duration: 0.45, ease: 'back.out(1.8)', clearProps: 'transform' }
+            );
+          }
+        }
+
+        function renderLedgerCards() {
+          Object.keys(LEDGERS).forEach(function (key) {
+            const items = state.data[key] || [];
+            const total = items.reduce(function (sum, row) {
+              return sum + Number(row.amount || 0);
+            }, 0);
+
+            const totalEl = document.getElementById('ledgerTotal-' + key);
+            const countEl = document.getElementById('ledgerCount-' + key);
+            if (totalEl) totalEl.textContent = formatCurrency(total);
+            if (countEl) {
+              countEl.textContent = items.length + (items.length === 1 ? ' entry' : ' entries');
+            }
+
+            const stateEl = document.querySelector('[data-state-for="' + key + '"]');
+            const isActive = key === state.activeLedger;
+            if (stateEl) {
+              stateEl.innerHTML = isActive
+                ? '<i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Active</span>'
+                : '<span>Switch</span>';
+            }
+          });
+
+          dom.ledgerCards.forEach(function (card) {
+            const isActive = card.getAttribute('data-ledger') === state.activeLedger;
+            card.classList.toggle('is-active', isActive);
+            card.setAttribute('aria-pressed', String(isActive));
+          });
+        }
+
+        function renderKPIs(animateNumbers) {
+          const ledger = LEDGERS[state.activeLedger];
+          const items = getActiveExpenses();
+          const totalSpent = items.reduce(function (sum, item) {
+            return sum + Number(item.amount || 0);
+          }, 0);
+          const count = items.length;
+          const avg = count > 0 ? totalSpent / count : 0;
+
+          // Determine Top Spending Category
+          const catTotals = {};
+          items.forEach(function (item) {
+            catTotals[item.category] = (catTotals[item.category] || 0) + Number(item.amount || 0);
+          });
+
+          let topCategory = '—';
+          let topAmount = 0;
+          Object.keys(catTotals).forEach(function (cat) {
+            if (catTotals[cat] > topAmount) {
+              topAmount = catTotals[cat];
+              topCategory = cat;
+            }
+          });
+
+          const topShare = totalSpent > 0 ? Math.round((topAmount / totalSpent) * 100) : 0;
+
+          if (animateNumbers && typeof gsap !== 'undefined' && !prefersReducedMotion) {
+            gsap.killTweensOf(state.kpiProxy);
+            gsap.to(state.kpiProxy, {
+              totalSpent: totalSpent,
+              totalCount: count,
+              duration: 0.65,
+              ease: 'power3.out',
+              onUpdate: function () {
+                dom.kpiTotalSpent.textContent = formatCurrency(state.kpiProxy.totalSpent);
+                dom.kpiTotalCount.textContent = String(Math.round(state.kpiProxy.totalCount));
+              }
+            });
+
+            gsap.fromTo(
+              dom.kpiTopCategory,
+              { opacity: 0.35, y: 6 },
+              { opacity: 1, y: 0, duration: 0.32, ease: 'power2.out', clearProps: 'transform' }
+            );
+          } else {
+            state.kpiProxy.totalSpent = totalSpent;
+            state.kpiProxy.totalCount = count;
+            dom.kpiTotalSpent.textContent = formatCurrency(totalSpent);
+            dom.kpiTotalCount.textContent = String(count);
+          }
+
+          dom.kpiAvgMeta.textContent =
+            count > 0 ? 'Avg ' + formatCurrency(avg) + ' per transaction' : 'No transactions logged yet';
+          dom.kpiLedgerScopeMeta.textContent = 'Recorded in ' + ledger.name;
+
+          dom.kpiTopCategory.textContent = topCategory;
+          dom.kpiTopCategoryMeta.textContent =
+            topAmount > 0
+              ? formatCurrency(topAmount) + ' · ' + topShare + '% of ledger spend'
+              : 'No spending logged yet';
+        }
+
+        function renderExpenseTable(animateRows) {
+          const ledger = LEDGERS[state.activeLedger];
+          const filtered = getFilteredExpenses();
+          const totalInLedger = getActiveExpenses().length;
+
+          dom.tableSubtitle.textContent = 'Showing ' + ledger.name + ' records';
+          dom.tableResultCount.textContent =
+            filtered.length + ' of ' + totalInLedger + (totalInLedger === 1 ? ' record' : ' records');
+
+          if (filtered.length === 0) {
+            dom.expenseTableBody.innerHTML = '';
+            dom.tableEmptyState.classList.remove('d-none');
+
+            const hasFilters = state.selectedCategory !== 'All' || state.searchQuery.trim() !== '';
+            dom.emptyStateTitle.textContent = hasFilters
+              ? 'No matching expenses found'
+              : ledger.name + ' has no expenses yet';
+            dom.emptyStateCopy.textContent = hasFilters
+              ? 'Try clearing your search term or switching the active category filter.'
+              : 'Use the Add Expense form on the left to record the first entry in this ledger.';
+            dom.clearFiltersBtn.classList.toggle('d-none', !hasFilters);
+            return;
+          }
+
+          dom.tableEmptyState.classList.add('d-none');
+
+          const rowsHtml = filtered
+            .map(function (item) {
+              const catInfo = CATEGORIES[item.category] || CATEGORIES.Other;
+              const isNewlyAdded = state.lastAddedId && item.id === state.lastAddedId;
+              const rowClass = isNewlyAdded
+                ? 'ft-row-item ft-row-new animate__animated animate__fadeInDown animate__faster'
+                : 'ft-row-item';
+
+              const safeTitle = escapeHtml(item.title);
+              const safeNotes = item.notes ? escapeHtml(item.notes) : '';
+              const safeCat = escapeHtml(item.category);
+              const safeId = escapeHtml(item.id);
+
+              return (
+                '<tr class="' +
+                rowClass +
+                '" data-row-id="' +
+                safeId +
+                '">' +
+                '<td>' +
+                '<div class="ft-expense-title">' +
+                safeTitle +
+                '</div>' +
+                (safeNotes
+                  ? '<div class="ft-expense-notes" title="' + safeNotes + '">' + safeNotes + '</div>'
+                  : '') +
+                '</td>' +
+                '<td>' +
+                '<span class="ft-cat-badge ft-cat-' +
+                safeCat +
+                '">' +
+                '<i class="bi ' +
+                catInfo.icon +
+                '" aria-hidden="true"></i>' +
+                '<span>' +
+                safeCat +
+                '</span>' +
+                '</span>' +
+                '</td>' +
+                '<td class="ft-date-cell">' +
+                escapeHtml(formatDisplayDate(item.date)) +
+                '</td>' +
+                '<td class="text-end ft-amount-cell">' +
+                formatCurrency(item.amount) +
+                '</td>' +
+                '<td class="text-end">' +
+                '<div class="d-inline-flex align-items-center gap-1">' +
+                '<button type="button" class="ft-row-btn ft-row-btn--edit" data-action="edit" data-id="' +
+                safeId +
+                '" title="Edit expense" aria-label="Edit ' +
+                safeTitle +
+                '">' +
+                '<i class="bi bi-pencil-square" aria-hidden="true"></i>' +
+                '</button>' +
+                '<button type="button" class="ft-row-btn ft-row-btn--delete" data-action="delete" data-id="' +
+                safeId +
+                '" title="Delete expense" aria-label="Delete ' +
+                safeTitle +
+                '">' +
+                '<i class="bi bi-trash3" aria-hidden="true"></i>' +
+                '</button>' +
+                '</div>' +
+                '</td>' +
+                '</tr>'
+              );
+            })
+            .join('');
+
+          dom.expenseTableBody.innerHTML = rowsHtml;
+
+          if (animateRows && typeof gsap !== 'undefined' && !prefersReducedMotion) {
+            const rows = dom.expenseTableBody.querySelectorAll('.ft-row-item');
+            if (rows.length > 0) {
+              gsap.fromTo(
+                rows,
+                { opacity: 0, y: 10 },
+                {
+                  opacity: 1,
+                  y: 0,
+                  duration: 0.28,
+                  stagger: 0.03,
+                  ease: 'power2.out',
+                  clearProps: 'transform'
+                }
+              );
+            }
+          }
+
+          state.lastAddedId = null;
+        }
+
+        /* ===================================================================
+           CHART.JS ANALYTICS (DOUGHNUT + MONTHLY/LEDGER BAR CHART)
+        =================================================================== */
+        function renderCharts() {
+          if (typeof Chart === 'undefined') return;
+          renderDoughnutChart();
+          renderBarChart();
+        }
+
+        function renderDoughnutChart() {
+          const ledger = LEDGERS[state.activeLedger];
+          const items = getActiveExpenses();
+          const dark = isDarkTheme();
+
+          const totalsByCategory = {};
+          items.forEach(function (item) {
+            totalsByCategory[item.category] =
+              (totalsByCategory[item.category] || 0) + Number(item.amount || 0);
+          });
+
+          const activeCats = Object.keys(totalsByCategory).sort(function (a, b) {
+            return totalsByCategory[b] - totalsByCategory[a];
+          });
+
+          const totalSpent = items.reduce(function (sum, i) {
+            return sum + Number(i.amount || 0);
+          }, 0);
+
+          dom.doughnutSubtitle.textContent = ledger.name + ' breakdown';
+          dom.doughnutCategoryCount.textContent =
+            activeCats.length + (activeCats.length === 1 ? ' category' : ' categories');
+          dom.doughnutCenterTotal.textContent = formatCurrency(totalSpent);
+
+          if (activeCats.length === 0) {
+            dom.doughnutCanvas.classList.add('d-none');
+            dom.doughnutCenterOverlay.classList.add('d-none');
+            dom.doughnutEmptyState.classList.remove('d-none');
+            dom.doughnutLegend.innerHTML = '';
+            if (doughnutChart) {
+              doughnutChart.destroy();
+              doughnutChart = null;
+            }
+            return;
+          }
+
+          dom.doughnutCanvas.classList.remove('d-none');
+          dom.doughnutCenterOverlay.classList.remove('d-none');
+          dom.doughnutEmptyState.classList.add('d-none');
+
+          const values = activeCats.map(function (cat) {
+            return Number(totalsByCategory[cat].toFixed(2));
+          });
+          const colors = activeCats.map(function (cat) {
+            const c = CATEGORIES[cat] || CATEGORIES.Other;
+            return dark ? c.darkColor : c.color;
+          });
+
+          const borderColor = dark ? '#11192c' : '#ffffff';
+
+          if (doughnutChart) {
+            doughnutChart.data.labels = activeCats;
+            doughnutChart.data.datasets[0].data = values;
+            doughnutChart.data.datasets[0].backgroundColor = colors;
+            doughnutChart.data.datasets[0].borderColor = borderColor;
+            doughnutChart.options.plugins.tooltip.backgroundColor = dark ? '#1e293b' : '#0f172a';
+            doughnutChart.update();
+          } else {
+            doughnutChart = new Chart(dom.doughnutCanvas.getContext('2d'), {
+              type: 'doughnut',
+              data: {
+                labels: activeCats,
+                datasets: [
+                  {
+                    data: values,
+                    backgroundColor: colors,
+                    borderColor: borderColor,
+                    borderWidth: 3,
+                    hoverOffset: 7
+                  }
+                ]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '70%',
+                animation: {
+                  duration: prefersReducedMotion ? 0 : 650,
+                  easing: 'easeOutQuart'
+                },
+                plugins: {
+                  legend: { display: false },
+                  tooltip: {
+                    backgroundColor: dark ? '#1e293b' : '#0f172a',
+                    titleColor: '#f8fafc',
+                    bodyColor: '#e2e8f0',
+                    padding: 10,
+                    cornerRadius: 8,
+                    callbacks: {
+                      label: function (ctx) {
+                        const val = Number(ctx.raw || 0);
+                        const pct = totalSpent > 0 ? Math.round((val / totalSpent) * 100) : 0;
+                        return ' ' + ctx.label + ': ' + formatCurrency(val) + ' (' + pct + '%)';
+                      }
+                    }
+                  }
+                }
+              }
+            });
+          }
+
+          // Custom accessible legend below doughnut
+          dom.doughnutLegend.innerHTML = activeCats
+            .map(function (cat, idx) {
+              const val = values[idx];
+              const pct = totalSpent > 0 ? Math.round((val / totalSpent) * 100) : 0;
+              return (
+                '<div class="ft-legend-item">' +
+                '<span class="d-inline-flex align-items-center gap-2 text-truncate">' +
+                '<span class="ft-legend-swatch" style="background-color:' +
+                colors[idx] +
+                '"></span>' +
+                '<span class="fw-medium">' +
+                escapeHtml(cat) +
+                '</span>' +
+                '</span>' +
+                '<span class="ft-mono ft-muted">' +
+                pct +
+                '%</span>' +
+                '</div>'
+              );
+            })
+            .join('');
+        }
+
+        function renderBarChart() {
+          const dark = isDarkTheme();
+          const tickColor = dark ? '#94a3b8' : '#64748b';
+          const gridColor = dark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(148, 163, 184, 0.22)';
+
+          let labels = [];
+          let values = [];
+          let bgColors = [];
+
+          if (state.barChartMode === 'monthly') {
+            const ledger = LEDGERS[state.activeLedger];
+            dom.barChartTitle.textContent = 'Monthly Spending Trend';
+            dom.barChartSubtitle.textContent = 'Aggregated monthly totals for ' + ledger.name;
+
+            const monthMap = {};
+            getActiveExpenses().forEach(function (item) {
+              const ym = item.date && item.date.length >= 7 ? item.date.slice(0, 7) : 'Unknown';
+              monthMap[ym] = (monthMap[ym] || 0) + Number(item.amount || 0);
+            });
+
+            const sortedMonths = Object.keys(monthMap).sort();
+            labels = sortedMonths.map(function (ym) {
+              if (!/^\d{4}-\d{2}$/.test(ym)) return ym;
+              const p = ym.split('-');
+              const d = new Date(Number(p[0]), Number(p[1]) - 1, 1);
+              return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+            });
+            values = sortedMonths.map(function (ym) {
+              return Number(monthMap[ym].toFixed(2));
+            });
+
+            const barColor = dark ? ledger.colorDark : ledger.colorLight;
+            bgColors = labels.map(function () {
+              return barColor;
+            });
+          } else {
+            dom.barChartTitle.textContent = 'Cross-Ledger Comparison';
+            dom.barChartSubtitle.textContent = 'Side-by-side spending across all 3 database providers';
+
+            const keys = ['corporate', 'petty_cash', 'cloud_wallet'];
+            labels = keys.map(function (k) {
+              return LEDGERS[k].name;
+            });
+            values = keys.map(function (k) {
+              const total = (state.data[k] || []).reduce(function (s, row) {
+                return s + Number(row.amount || 0);
+              }, 0);
+              return Number(total.toFixed(2));
+            });
+            bgColors = keys.map(function (k) {
+              return dark ? LEDGERS[k].colorDark : LEDGERS[k].colorLight;
+            });
+          }
+
+          if (barChart) {
+            barChart.data.labels = labels;
+            barChart.data.datasets[0].data = values;
+            barChart.data.datasets[0].backgroundColor = bgColors;
+            barChart.options.scales.x.ticks.color = tickColor;
+            barChart.options.scales.y.ticks.color = tickColor;
+            barChart.options.scales.y.grid.color = gridColor;
+            barChart.options.plugins.tooltip.backgroundColor = dark ? '#1e293b' : '#0f172a';
+            barChart.update();
+          } else {
+            barChart = new Chart(dom.barCanvas.getContext('2d'), {
+              type: 'bar',
+              data: {
+                labels: labels,
+                datasets: [
+                  {
+                    label: 'Total Spend',
+                    data: values,
+                    backgroundColor: bgColors,
+                    borderRadius: 8,
+                    borderSkipped: false,
+                    maxBarThickness: 54
+                  }
+                ]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: {
+                  duration: prefersReducedMotion ? 0 : 600,
+                  easing: 'easeOutQuart'
+                },
+                plugins: {
+                  legend: { display: false },
+                  tooltip: {
+                    backgroundColor: dark ? '#1e293b' : '#0f172a',
+                    titleColor: '#f8fafc',
+                    bodyColor: '#e2e8f0',
+                    padding: 10,
+                    cornerRadius: 8,
+                    callbacks: {
+                      label: function (ctx) {
+                        return ' Spend: ' + formatCurrency(ctx.raw);
+                      }
+                    }
+                  }
+                },
+                scales: {
+                  x: {
+                    grid: { display: false },
+                    ticks: {
+                      color: tickColor,
+                      font: { family: "'DM Sans', sans-serif", size: 12, weight: 500 }
+                    }
+                  },
+                  y: {
+                    beginAtZero: true,
+                    grid: { color: gridColor },
+                    border: { display: false },
+                    ticks: {
+                      color: tickColor,
+                      font: { family: "'JetBrains Mono', monospace", size: 11 },
+                      callback: function (value) {
+                        return '$' + Number(value).toLocaleString('en-US');
+                      }
+                    }
+                  }
+                }
+              }
+            });
+          }
+        }
+
+        /* ===================================================================
+           CRUD HANDLERS & LEDGER SWITCHING
+        =================================================================== */
+        function selectLedger(ledgerKey, clickedCardEl, pointerEvent) {
+          if (!LEDGERS[ledgerKey]) return;
+
+          if (clickedCardEl) {
+            FinTrackFX.spawnCardRipple(clickedCardEl, ledgerKey, pointerEvent);
+            FinTrackFX.sweepCardSheen(clickedCardEl);
+          }
+
+          // GSAP tactile click feedback
+          if (clickedCardEl && typeof gsap !== 'undefined' && !prefersReducedMotion) {
+            gsap.fromTo(
+              clickedCardEl,
+              { scale: 0.965 },
+              { scale: 1, duration: 0.42, ease: 'elastic.out(1, 0.5)', clearProps: 'transform' }
+            );
+          }
+
+          if (state.activeLedger === ledgerKey) return;
+          state.activeLedger = ledgerKey;
+
+          FinTrackFX.updateAmbientAccent(ledgerKey);
+          FinTrackFX.updateConduitActiveNode(ledgerKey);
+          FinTrackFX.pulseKpiWave();
+
+          renderActiveDatabaseBadge();
+          renderLedgerCards();
+          renderKPIs(true);
+          renderExpenseTable(true);
+          renderCharts();
+        }
+
+        function validateExpensePayload(title, category, amount, date) {
+          const cleanTitle = title.trim();
+          const numericAmount = parseFloat(amount);
+          const validCat = VALID_CATEGORIES.includes(category) ? category : null;
+          const validDate = /^\d{4}-\d{2}-\d{2}$/.test(date);
+
+          if (!cleanTitle || !validCat || !Number.isFinite(numericAmount) || numericAmount <= 0 || !validDate) {
+            return null;
+          }
+
+          return {
+            title: cleanTitle,
+            category: validCat,
+            amount: Math.round(numericAmount * 100) / 100,
+            date: date
+          };
+        }
+
+        function handleAddExpense(syncAll) {
+          dom.addExpenseForm.classList.add('was-validated');
+          const payload = validateExpensePayload(
+            dom.expenseTitle.value,
+            dom.expenseCategory.value,
+            dom.expenseAmount.value,
+            dom.expenseDate.value
+          );
+
+          if (!payload) {
+            if (typeof gsap !== 'undefined' && !prefersReducedMotion) {
+              gsap.fromTo(
+                dom.addExpenseForm,
+                { x: -6 },
+                { x: 0, duration: 0.32, ease: 'elastic.out(1.2, 0.35)', clearProps: 'transform' }
+              );
+            }
+            return;
+          }
+
+          const notes = dom.expenseNotes.value.trim();
+
+          if (syncAll) {
+            dom.expenseSyncAll.value = 'true';
+            Object.keys(LEDGERS).forEach(function (key) {
+              const newId = generateId(key.slice(0, 4));
+              state.data[key].unshift({
+                id: newId,
+                title: payload.title,
+                category: payload.category,
+                amount: payload.amount,
+                date: payload.date,
+                notes: notes
+              });
+              if (key === state.activeLedger) {
+                state.lastAddedId = newId;
+              }
+            });
+
+            saveData();
+            resetAddForm();
+
+            // Fire triple-ledger flying packet broadcast first, then update ledgers on arrival
+            FinTrackFX.playTripleSyncBurst(dom.btnSyncAll, payload, function () {
+              renderLedgerCards();
+              renderKPIs(true);
+              renderExpenseTable(false);
+              renderCharts();
+
+              // SweetAlert2 Animated Multi-Ledger Sync Feedback
+              if (typeof Swal !== 'undefined') {
+                const swalTheme = getSwalThemeOptions();
+                Swal.fire({
+                  icon: 'success',
+                  title: 'Synced Across All 3 Ledgers',
+                  html:
+                    '<div class="text-start small mt-2">' +
+                    '<p class="mb-2"><strong>' +
+                    escapeHtml(payload.title) +
+                    '</strong> (' +
+                    formatCurrency(payload.amount) +
+                    ') was committed to:</p>' +
+                    '<ul class="list-unstyled mb-0 d-flex flex-column gap-1">' +
+                    '<li><i class="bi bi-check-circle-fill text-primary me-2"></i>Corporate Ledger <span class="opacity-75">(SQL Server — SqlClient)</span></li>' +
+                    '<li><i class="bi bi-check-circle-fill text-success me-2"></i>Offline Petty Cash <span class="opacity-75">(MS Access — OLE DB)</span></li>' +
+                    '<li><i class="bi bi-check-circle-fill text-info me-2"></i>Cloud Wallet <span class="opacity-75">(MySQL 8.0 — ODBC)</span></li>' +
+                    '</ul>' +
+                    '</div>',
+                  confirmButtonText: 'Done',
+                  background: swalTheme.background,
+                  color: swalTheme.color,
+                  confirmButtonColor: swalTheme.confirmButtonColor,
+                  showClass: { popup: 'animate__animated animate__zoomIn animate__faster' },
+                  hideClass: { popup: 'animate__animated animate__fadeOut animate__faster' }
+                });
+              } else {
+                showToast('Synced to All 3 Ledgers', payload.title + ' saved across all databases.', 'success');
+              }
+            });
+          } else {
+            dom.expenseSyncAll.value = 'false';
+            const newId = generateId(state.activeLedger.slice(0, 4));
+            state.data[state.activeLedger].unshift({
+              id: newId,
+              title: payload.title,
+              category: payload.category,
+              amount: payload.amount,
+              date: payload.date,
+              notes: notes
+            });
+            state.lastAddedId = newId;
+
+            saveData();
+            resetAddForm();
+
+            // Launch animated transaction packet from Save button directly into the active Ledger Card
+            FinTrackFX.playSingleSaveFlight(dom.btnSaveSingle, state.activeLedger, payload, function () {
+              renderLedgerCards();
+              renderKPIs(true);
+              renderExpenseTable(false);
+              renderCharts();
+
+              showToast(
+                'Saved to ' + LEDGERS[state.activeLedger].name,
+                payload.title + ' (' + formatCurrency(payload.amount) + ') added.',
+                'success'
+              );
+            });
+          }
+        }
+
+        function resetAddForm() {
+          dom.addExpenseForm.reset();
+          dom.addExpenseForm.classList.remove('was-validated');
+          dom.expenseDate.value = getTodayIsoDate();
+          dom.expenseLedgerKey.value = state.activeLedger;
+          dom.expenseSyncAll.value = 'false';
+        }
+
+        function openEditModal(expenseId) {
+          const list = getActiveExpenses();
+          const record = list.find(function (item) {
+            return item.id === expenseId;
+          });
+          if (!record) return;
+
+          dom.editExpenseForm.classList.remove('was-validated');
+          dom.editModalLedgerCaption.textContent =
+            LEDGERS[state.activeLedger].name + ' (' + LEDGERS[state.activeLedger].shortEngine + ')';
+
+          dom.editExpenseId.value = record.id;
+          dom.editLedgerKey.value = state.activeLedger;
+          dom.editExpenseTitle.value = record.title;
+          dom.editExpenseCategory.value = record.category;
+          dom.editExpenseAmount.value = Number(record.amount).toFixed(2);
+          dom.editExpenseDate.value = record.date;
+          dom.editExpenseNotes.value = record.notes || '';
+
+          if (!editModalInstance && typeof bootstrap !== 'undefined') {
+            editModalInstance = new bootstrap.Modal(dom.editModalEl);
+          }
+          if (editModalInstance) {
+            editModalInstance.show();
+          }
+        }
+
+        function handleEditSubmit(event) {
+          event.preventDefault();
+          dom.editExpenseForm.classList.add('was-validated');
+
+          const payload = validateExpensePayload(
+            dom.editExpenseTitle.value,
+            dom.editExpenseCategory.value,
+            dom.editExpenseAmount.value,
+            dom.editExpenseDate.value
+          );
+          if (!payload) return;
+
+          const id = dom.editExpenseId.value;
+          const ledgerKey = dom.editLedgerKey.value || state.activeLedger;
+          const list = state.data[ledgerKey] || [];
+          const idx = list.findIndex(function (item) {
+            return item.id === id;
+          });
+          if (idx === -1) return;
+
+          const previousAmount = Number(list[idx].amount || 0);
+          const delta = Math.round((payload.amount - previousAmount) * 100) / 100;
+
+          list[idx] = {
+            id: id,
+            title: payload.title,
+            category: payload.category,
+            amount: payload.amount,
+            date: payload.date,
+            notes: dom.editExpenseNotes.value.trim()
+          };
+
+          state.lastAddedId = id;
+          saveData();
+
+          if (editModalInstance) {
+            editModalInstance.hide();
+          }
+
+          renderLedgerCards();
+          renderKPIs(true);
+          renderExpenseTable(false);
+          renderCharts();
+
+          FinTrackFX.playEditReconcile(id, delta, ledgerKey);
+          showToast('Expense Updated', payload.title + ' updated in ' + LEDGERS[ledgerKey].name + '.', 'info');
+        }
+
+        function confirmDeleteExpense(expenseId) {
+          const list = getActiveExpenses();
+          const record = list.find(function (item) {
+            return item.id === expenseId;
+          });
+          if (!record) return;
+
+          const executeDeletion = function () {
+            const rowEl = dom.expenseTableBody.querySelector(
+              'tr[data-row-id="' + CSS.escape(expenseId) + '"]'
+            );
+
+            const finishRemove = function () {
+              state.data[state.activeLedger] = state.data[state.activeLedger].filter(function (item) {
+                return item.id !== expenseId;
+              });
+              saveData();
+              renderLedgerCards();
+              renderKPIs(true);
+              renderExpenseTable(false);
+              renderCharts();
+              FinTrackFX.pulseCardDeduct(state.activeLedger, record.amount);
+              showToast('Expense Deleted', record.title + ' removed from ' + LEDGERS[state.activeLedger].name + '.', 'danger');
+            };
+
+            FinTrackFX.playDeleteShred(rowEl, record.amount, finishRemove);
+          };
+
+          if (typeof Swal !== 'undefined') {
+            const swalTheme = getSwalThemeOptions();
+            Swal.fire({
+              icon: 'warning',
+              title: 'Delete Expense?',
+              html:
+                '<div class="small mt-1">Remove <strong>' +
+                escapeHtml(record.title) +
+                '</strong> (' +
+                formatCurrency(record.amount) +
+                ') from <strong>' +
+                escapeHtml(LEDGERS[state.activeLedger].name) +
+                '</strong>?</div>',
+              showCancelButton: true,
+              confirmButtonText: 'Delete Entry',
+              cancelButtonText: 'Cancel',
+              confirmButtonColor: '#dc2626',
+              cancelButtonColor: swalTheme.cancelButtonColor,
+              background: swalTheme.background,
+              color: swalTheme.color,
+              reverseButtons: true,
+              showClass: { popup: 'animate__animated animate__fadeInDown animate__faster' },
+              hideClass: { popup: 'animate__animated animate__fadeOutUp animate__faster' }
+            }).then(function (result) {
+              if (result.isConfirmed) {
+                executeDeletion();
+              }
+            });
+          } else {
+            executeDeletion();
+          }
+        }
+
+        function handleResetDemoData() {
+          const performReset = function () {
+            state.data = getDefaultSeedData();
+            state.selectedCategory = 'All';
+            state.searchQuery = '';
+            dom.searchExpenses.value = '';
+            syncFilterPillUI();
+            saveData();
+            renderLedgerCards();
+            renderKPIs(true);
+            renderExpenseTable(true);
+            renderCharts();
+            FinTrackFX.playResetWave();
+            showToast('Demo Data Restored', 'All 3 ledgers reset to sample transactions.', 'info');
+          };
+
+          if (typeof Swal !== 'undefined') {
+            const swalTheme = getSwalThemeOptions();
+            Swal.fire({
+              icon: 'question',
+              title: 'Reset Sample Data?',
+              text: 'This restores the original sample expenses across Corporate Ledger, Offline Petty Cash, and Cloud Wallet.',
+              showCancelButton: true,
+              confirmButtonText: 'Reset Data',
+              cancelButtonText: 'Keep Current',
+              background: swalTheme.background,
+              color: swalTheme.color,
+              confirmButtonColor: swalTheme.confirmButtonColor,
+              cancelButtonColor: swalTheme.cancelButtonColor,
+              reverseButtons: true
+            }).then(function (result) {
+              if (result.isConfirmed) {
+                performReset();
+              }
+            });
+          } else {
+            performReset();
+          }
+        }
+
+        function syncFilterPillUI() {
+          dom.filterPills.forEach(function (pill) {
+            const active = pill.getAttribute('data-category') === state.selectedCategory;
+            pill.classList.toggle('is-active', active);
+            pill.setAttribute('aria-pressed', String(active));
+          });
+        }
+
+        /* ===================================================================
+           EVENT LISTENERS
+        =================================================================== */
+        function bindEvents() {
+          // Theme Toggle
+          dom.themeToggleBtn.addEventListener('click', toggleTheme);
+
+          // Ledger Cards
+          dom.ledgerCards.forEach(function (card) {
+            card.addEventListener('click', function (event) {
+              selectLedger(card.getAttribute('data-ledger'), card, event);
+            });
+          });
+
+          // Add Expense: Save to Selected Ledger
+          dom.addExpenseForm.addEventListener('submit', function (event) {
+            event.preventDefault();
+            if (typeof gsap !== 'undefined' && !prefersReducedMotion) {
+              gsap.fromTo(
+                dom.btnSaveSingle,
+                { scale: 0.965 },
+                { scale: 1, duration: 0.28, ease: 'back.out(2.2)', clearProps: 'transform' }
+              );
+            }
+            handleAddExpense(false);
+          });
+
+          // Add Expense: Sync to All 3 Ledgers
+          dom.btnSyncAll.addEventListener('click', function () {
+            if (typeof gsap !== 'undefined' && !prefersReducedMotion) {
+              gsap.fromTo(
+                dom.btnSyncAll,
+                { scale: 0.96 },
+                { scale: 1, duration: 0.3, ease: 'back.out(2.4)', clearProps: 'transform' }
+              );
+            }
+            handleAddExpense(true);
+          });
+
+          // Live Search
+          dom.searchExpenses.addEventListener('input', function (event) {
+            state.searchQuery = event.target.value;
+            renderExpenseTable(false);
+          });
+
+          // Sort Select
+          dom.sortExpenses.addEventListener('change', function (event) {
+            state.sortBy = event.target.value;
+            renderExpenseTable(true);
+          });
+
+          // Category Filter Pills
+          dom.filterPills.forEach(function (pill) {
+            pill.addEventListener('click', function () {
+              state.selectedCategory = pill.getAttribute('data-category');
+              syncFilterPillUI();
+              if (typeof gsap !== 'undefined' && !prefersReducedMotion) {
+                gsap.fromTo(
+                  pill,
+                  { scale: 0.9 },
+                  { scale: 1, duration: 0.32, ease: 'elastic.out(1, 0.45)', clearProps: 'transform' }
+                );
+              }
+              renderExpenseTable(true);
+            });
+          });
+
+          // Clear Filters Button in Empty State
+          dom.clearFiltersBtn.addEventListener('click', function () {
+            state.selectedCategory = 'All';
+            state.searchQuery = '';
+            dom.searchExpenses.value = '';
+            syncFilterPillUI();
+            renderExpenseTable(true);
+          });
+
+          // Event Delegation for Table Edit & Delete Buttons
+          dom.expenseTableBody.addEventListener('click', function (event) {
+            const btn = event.target.closest('button[data-action]');
+            if (!btn) return;
+            const action = btn.getAttribute('data-action');
+            const id = btn.getAttribute('data-id');
+            if (action === 'edit') {
+              openEditModal(id);
+            } else if (action === 'delete') {
+              confirmDeleteExpense(id);
+            }
+          });
+
+          // Edit Modal Form Submit
+          dom.editExpenseForm.addEventListener('submit', handleEditSubmit);
+
+          // Bar Chart View Toggle (Monthly Trend vs Compare Ledgers)
+          dom.barModeBtns.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              const mode = btn.getAttribute('data-bar-mode');
+              if (mode === state.barChartMode) return;
+              state.barChartMode = mode;
+              dom.barModeBtns.forEach(function (b) {
+                const isActive = b.getAttribute('data-bar-mode') === mode;
+                b.classList.toggle('is-active', isActive);
+                b.setAttribute('aria-pressed', String(isActive));
+              });
+              renderBarChart();
+            });
+          });
+
+          // Reset Demo Data
+          dom.resetDemoBtn.addEventListener('click', handleResetDemoData);
+        }
+
+        /* ===================================================================
+           FINTRACK KINETIC MOTION ENGINE (FinTrackFX)
+           Concept-aligned animations: ambient drifting objects, 3D tilt,
+           flying transaction packets, shockwaves, floating deltas & shreds.
+        =================================================================== */
+        const fxStage = document.getElementById('ftFxStage');
+
+        const FinTrackFX = {
+          canAnimate: function () {
+            return typeof gsap !== 'undefined' && !prefersReducedMotion;
+          },
+
+          getLedgerColor: function (ledgerKey) {
+            const l = LEDGERS[ledgerKey] || LEDGERS.corporate;
+            return isDarkTheme() ? l.colorDark : l.colorLight;
+          },
+
+          initAmbientMotion: function () {
+            if (!this.canAnimate()) return;
+
+            // Gentle drifting background orbs
+            gsap.to('#ambientOrb1', {
+              x: 42,
+              y: 28,
+              scale: 1.08,
+              duration: 11,
+              repeat: -1,
+              yoyo: true,
+              ease: 'sine.inOut'
+            });
+            gsap.to('#ambientOrb2', {
+              x: -36,
+              y: -32,
+              scale: 1.06,
+              duration: 13,
+              repeat: -1,
+              yoyo: true,
+              ease: 'sine.inOut'
+            });
+            gsap.to('#ambientOrb3', {
+              x: 30,
+              y: -24,
+              duration: 15,
+              repeat: -1,
+              yoyo: true,
+              ease: 'sine.inOut'
+            });
+
+            // Floating financial/database vector objects
+            document.querySelectorAll('.js-ambient-float').forEach(function (el, index) {
+              gsap.to(el, {
+                y: index % 2 === 0 ? -18 : 18,
+                x: index % 2 === 0 ? 10 : -10,
+                rotation: index % 2 === 0 ? 7 : -7,
+                duration: 5.5 + index * 1.4,
+                repeat: -1,
+                yoyo: true,
+                ease: 'sine.inOut'
+              });
+            });
+          },
+
+          initInteractiveCardTilt: function () {
+            if (!this.canAnimate()) return;
+            const supportsHover =
+              window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+            if (!supportsHover) return;
+
+            dom.ledgerCards.forEach(function (card) {
+              card.addEventListener('mousemove', function (e) {
+                const rect = card.getBoundingClientRect();
+                const relX = (e.clientX - rect.left) / rect.width;
+                const relY = (e.clientY - rect.top) / rect.height;
+                card.style.setProperty('--spot-x', Math.round(relX * 100) + '%');
+                card.style.setProperty('--spot-y', Math.round(relY * 100) + '%');
+
+                const rotY = (relX - 0.5) * 6.5;
+                const rotX = (0.5 - relY) * 5.5;
+                gsap.to(card, {
+                  rotateX: rotX,
+                  rotateY: rotY,
+                  transformPerspective: 900,
+                  duration: 0.28,
+                  ease: 'power2.out',
+                  overwrite: 'auto'
+                });
+              });
+
+              card.addEventListener('mouseleave', function () {
+                gsap.to(card, {
+                  rotateX: 0,
+                  rotateY: 0,
+                  duration: 0.45,
+                  ease: 'elastic.out(1, 0.55)',
+                  clearProps: 'transform'
+                });
+              });
+            });
+          },
+
+          updateAmbientAccent: function (ledgerKey) {
+            const color = this.getLedgerColor(ledgerKey);
+            const orb1 = document.getElementById('ambientOrb1');
+            if (orb1) orb1.style.background = color;
+          },
+
+          updateConduitActiveNode: function (ledgerKey) {
+            Object.keys(LEDGERS).forEach(function (k) {
+              const node = document.getElementById('conduitNode-' + k);
+              if (!node) return;
+              const active = k === ledgerKey;
+              node.setAttribute('r', active ? '5.5' : '3.5');
+              node.setAttribute('fill', active ? FinTrackFX.getLedgerColor(k) : 'var(--ft-border-strong)');
+            });
+          },
+
+          burstConduitFlows: function () {
+            const flows = document.querySelectorAll('.ft-conduit-flow');
+            flows.forEach(function (path) {
+              path.classList.add('ft-conduit-flow--burst');
+            });
+            setTimeout(function () {
+              flows.forEach(function (path) {
+                path.classList.remove('ft-conduit-flow--burst');
+              });
+            }, 950);
+          },
+
+          spawnCardRipple: function (cardEl, ledgerKey, pointerEvent) {
+            if (!this.canAnimate() || !cardEl) return;
+            const rect = cardEl.getBoundingClientRect();
+            const x = pointerEvent && pointerEvent.clientX ? pointerEvent.clientX - rect.left : rect.width / 2;
+            const y = pointerEvent && pointerEvent.clientY ? pointerEvent.clientY - rect.top : rect.height / 2;
+            const size = Math.max(rect.width, rect.height) * 1.4;
+
+            const ripple = document.createElement('span');
+            ripple.className = 'ft-click-ripple';
+            ripple.style.width = size + 'px';
+            ripple.style.height = size + 'px';
+            ripple.style.left = x + 'px';
+            ripple.style.top = y + 'px';
+            ripple.style.background = this.getLedgerColor(ledgerKey);
+            cardEl.appendChild(ripple);
+
+            gsap.fromTo(
+              ripple,
+              { scale: 0, opacity: 0.28 },
+              {
+                scale: 1,
+                opacity: 0,
+                duration: 0.6,
+                ease: 'power2.out',
+                onComplete: function () {
+                  ripple.remove();
+                }
+              }
+            );
+          },
+
+          sweepCardSheen: function (cardEl) {
+            if (!this.canAnimate() || !cardEl) return;
+            const sheen = document.createElement('span');
+            sheen.className = 'ft-card-sheen';
+            cardEl.appendChild(sheen);
+            gsap.to(sheen, {
+              left: '140%',
+              duration: 0.65,
+              ease: 'power2.inOut',
+              onComplete: function () {
+                sheen.remove();
+              }
+            });
+          },
+
+          pulseKpiWave: function () {
+            if (!this.canAnimate()) return;
+            gsap.fromTo(
+              '.js-stagger-kpi',
+              { y: 6, scale: 0.985 },
+              {
+                y: 0,
+                scale: 1,
+                duration: 0.42,
+                stagger: 0.06,
+                ease: 'back.out(1.6)',
+                clearProps: 'transform'
+              }
+            );
+          },
+
+          spawnFloatingDelta: function (targetEl, text, variantClass) {
+            if (!this.canAnimate() || !targetEl || !fxStage) return;
+            const rect = targetEl.getBoundingClientRect();
+            const badge = document.createElement('div');
+            badge.className = 'ft-float-delta ' + variantClass;
+            badge.textContent = text;
+            fxStage.appendChild(badge);
+
+            const startX = rect.left + rect.width * 0.5 - badge.offsetWidth / 2;
+            const startY = rect.top + 8;
+
+            gsap.set(badge, { x: startX, y: startY, opacity: 0, scale: 0.75 });
+            gsap
+              .timeline({
+                onComplete: function () {
+                  badge.remove();
+                }
+              })
+              .to(badge, { opacity: 1, scale: 1.05, y: startY - 16, duration: 0.26, ease: 'back.out(2)' })
+              .to(badge, { opacity: 0, y: startY - 54, scale: 0.92, duration: 0.65, ease: 'power2.in', delay: 0.2 });
+          },
+
+          spawnImpactEffect: function (cardEl, ledgerKey, deltaLabel) {
+            if (!this.canAnimate() || !cardEl || !fxStage) return;
+            const rect = cardEl.getBoundingClientRect();
+            const color = this.getLedgerColor(ledgerKey);
+
+            // Spring impact bounce on target ledger card
+            gsap.fromTo(
+              cardEl,
+              { scale: 0.96 },
+              { scale: 1, duration: 0.5, ease: 'elastic.out(1.1, 0.45)', clearProps: 'transform' }
+            );
+            this.sweepCardSheen(cardEl);
+
+            // Expanding shockwave border ring
+            const ring = document.createElement('div');
+            ring.className = 'ft-impact-ring';
+            ring.style.width = rect.width + 'px';
+            ring.style.height = rect.height + 'px';
+            ring.style.borderColor = color;
+            fxStage.appendChild(ring);
+
+            gsap.fromTo(
+              ring,
+              { x: rect.left, y: rect.top, scale: 1, opacity: 0.85 },
+              {
+                scale: 1.08,
+                opacity: 0,
+                duration: 0.52,
+                ease: 'power2.out',
+                onComplete: function () {
+                  ring.remove();
+                }
+              }
+            );
+
+            // Geometric spark particles bursting from card center
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            for (let i = 0; i < 8; i++) {
+              const dot = document.createElement('span');
+              dot.className = 'ft-spark-dot';
+              dot.style.backgroundColor = color;
+              fxStage.appendChild(dot);
+
+              const angle = (Math.PI * 2 * i) / 8 + (Math.random() * 0.35 - 0.175);
+              const dist = 42 + Math.random() * 34;
+              gsap.fromTo(
+                dot,
+                { x: cx, y: cy, scale: 1.1, opacity: 0.95, rotation: 0 },
+                {
+                  x: cx + Math.cos(angle) * dist,
+                  y: cy + Math.sin(angle) * dist,
+                  scale: 0,
+                  opacity: 0,
+                  rotation: 120,
+                  duration: 0.52 + Math.random() * 0.16,
+                  ease: 'power3.out',
+                  onComplete: function () {
+                    dot.remove();
+                  }
+                }
+              );
+            }
+
+            if (deltaLabel) {
+              this.spawnFloatingDelta(cardEl, deltaLabel, 'ft-float-delta--plus');
+            }
+          },
+
+          launchPacketArc: function (sourceEl, targetEl, ledgerKey, payload, delaySec, onArrive) {
+            if (!this.canAnimate() || !sourceEl || !targetEl || !fxStage) {
+              if (onArrive) onArrive();
+              return;
+            }
+
+            const srcRect = sourceEl.getBoundingClientRect();
+            const dstRect = targetEl.getBoundingClientRect();
+            const catMeta = CATEGORIES[payload.category] || CATEGORIES.Other;
+            const color = this.getLedgerColor(ledgerKey);
+
+            const packet = document.createElement('div');
+            packet.className = 'ft-fly-packet';
+            packet.style.background = color;
+            packet.innerHTML =
+              '<i class="bi ' + catMeta.icon + '"></i><span>+' + formatCurrency(payload.amount) + '</span>';
+            fxStage.appendChild(packet);
+
+            const startX = srcRect.left + srcRect.width / 2 - packet.offsetWidth / 2;
+            const startY = srcRect.top + srcRect.height / 2 - packet.offsetHeight / 2;
+            const endX = dstRect.left + dstRect.width / 2 - packet.offsetWidth / 2;
+            const endY = dstRect.top + dstRect.height / 2 - packet.offsetHeight / 2;
+
+            // Curved quadratic arc control point bowing smoothly upward/outward
+            const ctrlX = (startX + endX) / 2 + (endX >= startX ? 45 : -45);
+            const ctrlY = Math.min(startY, endY) - 95;
+
+            const progress = { t: 0 };
+            gsap.set(packet, { x: startX, y: startY, scale: 0.6, opacity: 0 });
+
+            gsap.to(progress, {
+              t: 1,
+              duration: 0.58,
+              delay: delaySec || 0,
+              ease: 'power2.inOut',
+              onStart: function () {
+                gsap.to(packet, { opacity: 1, scale: 1.04, duration: 0.16, ease: 'back.out(2)' });
+              },
+              onUpdate: function () {
+                const u = 1 - progress.t;
+                const x = u * u * startX + 2 * u * progress.t * ctrlX + progress.t * progress.t * endX;
+                const y = u * u * startY + 2 * u * progress.t * ctrlY + progress.t * progress.t * endY;
+                const tilt = (progress.t - 0.5) * 14;
+                gsap.set(packet, { x: x, y: y, rotation: tilt });
+              },
+              onComplete: function () {
+                gsap.to(packet, {
+                  scale: 0.35,
+                  opacity: 0,
+                  duration: 0.14,
+                  onComplete: function () {
+                    packet.remove();
+                  }
+                });
+                FinTrackFX.spawnImpactEffect(targetEl, ledgerKey, '+' + formatCurrency(payload.amount));
+                if (onArrive) onArrive();
+              }
+            });
+          },
+
+          playSingleSaveFlight: function (sourceBtn, ledgerKey, payload, onComplete) {
+            const targetCard = document.querySelector('.ft-ledger-card[data-ledger="' + ledgerKey + '"]');
+            if (!this.canAnimate() || !targetCard) {
+              if (onComplete) onComplete();
+              return;
+            }
+            this.burstConduitFlows();
+            this.launchPacketArc(sourceBtn, targetCard, ledgerKey, payload, 0, onComplete);
+          },
+
+          playTripleSyncBurst: function (sourceBtn, payload, onComplete) {
+            const keys = ['corporate', 'petty_cash', 'cloud_wallet'];
+            if (!this.canAnimate()) {
+              if (onComplete) onComplete();
+              return;
+            }
+
+            this.burstConduitFlows();
+            let arrivedCount = 0;
+            keys.forEach(function (key, idx) {
+              const targetCard = document.querySelector('.ft-ledger-card[data-ledger="' + key + '"]');
+              FinTrackFX.launchPacketArc(sourceBtn, targetCard, key, payload, idx * 0.11, function () {
+                arrivedCount += 1;
+                if (arrivedCount === keys.length && onComplete) {
+                  setTimeout(onComplete, 180);
+                }
+              });
+            });
+          },
+
+          playDeleteShred: function (rowEl, amount, onComplete) {
+            if (!this.canAnimate() || !rowEl) {
+              if (onComplete) onComplete();
+              return;
+            }
+            const amountCell = rowEl.querySelector('.ft-amount-cell') || rowEl;
+            this.spawnFloatingDelta(amountCell, '-' + formatCurrency(amount), 'ft-float-delta--minus');
+
+            gsap
+              .timeline({ onComplete: onComplete })
+              .to(rowEl, {
+                backgroundColor: 'rgba(220, 38, 38, 0.14)',
+                x: -6,
+                duration: 0.08,
+                ease: 'power1.out'
+              })
+              .to(rowEl, { x: 6, duration: 0.08 })
+              .to(rowEl, {
+                opacity: 0,
+                x: 42,
+                scaleY: 0.72,
+                duration: 0.28,
+                ease: 'power2.in'
+              });
+          },
+
+          pulseCardDeduct: function (ledgerKey, amount) {
+            if (!this.canAnimate()) return;
+            const card = document.querySelector('.ft-ledger-card[data-ledger="' + ledgerKey + '"]');
+            if (card) {
+              gsap.fromTo(
+                card,
+                { scale: 0.985 },
+                { scale: 1, duration: 0.34, ease: 'back.out(2)', clearProps: 'transform' }
+              );
+              this.spawnFloatingDelta(card, '-' + formatCurrency(amount), 'ft-float-delta--minus');
+            }
+          },
+
+          playEditReconcile: function (rowId, delta, ledgerKey) {
+            if (!this.canAnimate()) return;
+            const rowEl = dom.expenseTableBody.querySelector('tr[data-row-id="' + CSS.escape(rowId) + '"]');
+            if (rowEl) {
+              rowEl.classList.add('ft-row-reconciled');
+              gsap.fromTo(
+                rowEl,
+                { scale: 0.99 },
+                { scale: 1, duration: 0.36, ease: 'back.out(1.8)', clearProps: 'transform' }
+              );
+            }
+            const card = document.querySelector('.ft-ledger-card[data-ledger="' + ledgerKey + '"]');
+            if (card) {
+              this.sweepCardSheen(card);
+            }
+            if (delta !== 0) {
+              const sign = delta > 0 ? '+' : '-';
+              const cls = delta > 0 ? 'ft-float-delta--plus' : 'ft-float-delta--minus';
+              this.spawnFloatingDelta(dom.kpiTotalSpent, sign + formatCurrency(Math.abs(delta)), cls);
+            } else if (rowEl) {
+              this.spawnFloatingDelta(rowEl, 'Reconciled', 'ft-float-delta--edit');
+            }
+          },
+
+          playThemeWave: function (btnEl, nextTheme) {
+            if (!this.canAnimate() || !btnEl || !fxStage) return;
+            gsap.fromTo(
+              dom.themeToggleIcon,
+              { rotate: -180, scale: 0.5 },
+              { rotate: 0, scale: 1, duration: 0.45, ease: 'back.out(2)', clearProps: 'transform' }
+            );
+
+            const rect = btnEl.getBoundingClientRect();
+            const wave = document.createElement('div');
+            wave.className = 'ft-theme-wave';
+            wave.style.left = rect.left + rect.width / 2 - 20 + 'px';
+            wave.style.top = rect.top + rect.height / 2 - 20 + 'px';
+            wave.style.width = '40px';
+            wave.style.height = '40px';
+            wave.style.background =
+              nextTheme === 'dark' ? 'rgba(11, 17, 32, 0.28)' : 'rgba(248, 250, 252, 0.45)';
+            fxStage.appendChild(wave);
+
+            gsap.fromTo(
+              wave,
+              { scale: 0.5, opacity: 0.9 },
+              {
+                scale: 48,
+                opacity: 0,
+                duration: 0.65,
+                ease: 'power2.out',
+                onComplete: function () {
+                  wave.remove();
+                }
+              }
+            );
+          },
+
+          playResetWave: function () {
+            if (!this.canAnimate()) return;
+            this.burstConduitFlows();
+            gsap.fromTo(
+              '.ft-ledger-card',
+              { y: -8, scale: 0.97 },
+              {
+                y: 0,
+                scale: 1,
+                duration: 0.48,
+                stagger: 0.08,
+                ease: 'back.out(1.8)',
+                clearProps: 'transform'
+              }
+            );
+          }
+        };
+
+        /* ===================================================================
+           WELCOME INTRO CHOREOGRAPHY (NON-DESTRUCTIVE OVERLAY)
+        =================================================================== */
+        function playWelcomeIntro(onComplete) {
+          const splash = document.getElementById('ftWelcomeSplash');
+          if (!splash || typeof gsap === 'undefined' || prefersReducedMotion) {
+            if (splash) splash.remove();
+            if (onComplete) onComplete();
+            return;
+          }
+
+          let dismissed = false;
+          const finishIntro = function (instant) {
+            if (dismissed) return;
+            dismissed = true;
+            document.removeEventListener('keydown', onKeySkip);
+
+            gsap.killTweensOf([
+              splash,
+              '.js-welcome-glow',
+              '.js-welcome-logo',
+              '#ftWelcomeRingArc',
+              '.js-welcome-title',
+              '.js-welcome-sub',
+              '.js-welcome-node',
+              '#ftWelcomeProgressBar',
+              '.js-welcome-hint'
+            ]);
+
+            if (onComplete) onComplete();
+
+            gsap.to(splash, {
+              opacity: 0,
+              yPercent: instant ? 0 : -4,
+              scale: instant ? 1 : 1.03,
+              duration: instant ? 0.2 : 0.48,
+              ease: 'power3.inOut',
+              onComplete: function () {
+                splash.remove();
+              }
+            });
+          };
+
+          const onKeySkip = function (e) {
+            if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+              finishIntro(true);
+            }
+          };
+
+          splash.addEventListener('click', function () {
+            finishIntro(true);
+          });
+          document.addEventListener('keydown', onKeySkip);
+
+          const welcomeTl = gsap.timeline({
+            onComplete: function () {
+              finishIntro(false);
+            }
+          });
+
+          welcomeTl
+            .from('.js-welcome-glow', {
+              scale: 0.45,
+              opacity: 0,
+              duration: 0.65,
+              ease: 'power2.out'
+            })
+            .from(
+              '.js-welcome-logo',
+              {
+                scale: 0.4,
+                rotation: -18,
+                opacity: 0,
+                duration: 0.52,
+                ease: 'back.out(1.9)'
+              },
+              0.04
+            )
+            .to(
+              '#ftWelcomeRingArc',
+              {
+                strokeDashoffset: 0,
+                duration: 0.85,
+                ease: 'power2.inOut'
+              },
+              0.08
+            )
+            .from(
+              '.js-welcome-title',
+              {
+                yPercent: 110,
+                opacity: 0,
+                duration: 0.46,
+                ease: 'power3.out'
+              },
+              0.24
+            )
+            .from(
+              '.js-welcome-sub',
+              {
+                yPercent: 110,
+                opacity: 0,
+                duration: 0.4,
+                ease: 'power3.out'
+              },
+              0.36
+            )
+            .from(
+              '.js-welcome-node',
+              {
+                y: 14,
+                scale: 0.86,
+                opacity: 0,
+                duration: 0.36,
+                stagger: 0.1,
+                ease: 'back.out(1.7)'
+              },
+              0.48
+            )
+            .to(
+              '#ftWelcomeProgressBar',
+              {
+                scaleX: 1,
+                duration: 0.95,
+                ease: 'power2.inOut'
+              },
+              0.38
+            )
+            .from(
+              '.js-welcome-hint',
+              {
+                opacity: 0,
+                duration: 0.3
+              },
+              0.55
+            )
+            .to(
+              '.js-welcome-logo',
+              {
+                scale: 1.07,
+                duration: 0.18,
+                yoyo: true,
+                repeat: 1,
+                ease: 'power1.inOut'
+              },
+              1.18
+            );
+        }
+
+        /* ===================================================================
+           INITIAL ENTRANCE CHOREOGRAPHY (GSAP 3)
+        =================================================================== */
+        function playEntranceAnimations() {
+          if (typeof gsap === 'undefined' || prefersReducedMotion) return;
+
+          const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+          tl.from('.js-stagger-ledger', {
+            opacity: 0,
+            y: 22,
+            scale: 0.96,
+            duration: 0.48,
+            stagger: 0.09,
+            clearProps: 'transform,opacity'
+          })
+            .from(
+              '.js-stagger-kpi',
+              {
+                opacity: 0,
+                y: 18,
+                scale: 0.97,
+                duration: 0.42,
+                stagger: 0.08,
+                clearProps: 'transform,opacity'
+              },
+              '-=0.24'
+            )
+            .from(
+              '.js-stagger-workspace',
+              {
+                opacity: 0,
+                y: 22,
+                duration: 0.48,
+                stagger: 0.11,
+                clearProps: 'transform,opacity'
+              },
+              '-=0.24'
+            );
+        }
+
+        /* ===================================================================
+           BOOTSTRAP INITIALIZATION
+        =================================================================== */
+        function init() {
+          syncThemeToggleUI();
+          dom.expenseDate.value = getTodayIsoDate();
+          bindEvents();
+
+          renderActiveDatabaseBadge();
+          renderLedgerCards();
+          renderKPIs(false);
+          renderExpenseTable(false);
+          renderCharts();
+
+          FinTrackFX.initAmbientMotion();
+          FinTrackFX.initInteractiveCardTilt();
+          FinTrackFX.updateAmbientAccent(state.activeLedger);
+          FinTrackFX.updateConduitActiveNode(state.activeLedger);
+
+          playWelcomeIntro(function () {
+            state.kpiProxy.totalSpent = 0;
+            state.kpiProxy.totalCount = 0;
+            renderKPIs(true);
+            renderExpenseTable(true);
+            playEntranceAnimations();
+          });
+        }
+
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', init);
+        } else {
+          init();
+        }
+      })();
+    </script>
+  </body>
+</html>

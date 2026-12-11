@@ -1,0 +1,6 @@
+{
+  "name": "FinTrack — Multi-Ledger Expense & Budget Tracker",
+  "description": "Responsive single-file HTML5 prototype for FinTrack Multi-Ledger Expense & Budget Hub featuring SQL Server, MS Access, and MySQL ledger profiles, Chart.js analytics, GSAP animations, and ASP.NET Core MVC ready forms.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
